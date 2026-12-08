@@ -1,0 +1,9 @@
+cluster,n,creds,cmds,reqs,paste,flight,profile
+0,518,37.61,0.45,0.29,0.13,9.13,credential-stuffer (bot)
+1,298,1.32,4.06,0.0,0.12,409.51,human operator
+2,239,0.9,0.0,75.11,0.0,0.0,web scanner
+3,246,2.04,16.75,0.0,0.26,303.59,probe/bot
+4,175,2.67,6.53,0.0,0.81,95.06,scripted intruder
+5,239,79.29,0.0,82.36,0.0,0.0,credential-stuffer (bot)
+6,375,1.62,0.0,6.63,0.0,0.0,probe/bot
+7,410,0.03,0.0,12.24,0.0,0.0,web scanner

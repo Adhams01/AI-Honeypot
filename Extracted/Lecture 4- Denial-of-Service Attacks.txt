@@ -1,0 +1,391 @@
+--- PAGE 1 ---
+Lecture 4: Denial-of-Service Attacks
+Dr. Ibrahim Gomaa
+DATE : 15/10/2025
+C-CS442
+Introduction to Computer Security
+--- PAGE 2 ---
+Denial-of-Service (DoS) 
+Attack
+The NIST Computer Security Incident Handling 
+Guide defines a DoS attack as: 
+ “An action that prevents or impairs the authorized 
+use of networks, systems, or applications by 
+exhausting resources such as central processing 
+units (CPU), memory, bandwidth, and disk space.”
+--- PAGE 3 ---
+Denial-of-Service (DoS)
+• A form of attack on the availability of some 
+service
+• Categories of resources that could be attacked 
+are:
+Network 
+bandwidth
+Relates to the capacity of the 
+network links connecting a 
+server to the Internet
+For most organizations this 
+is their connection to their 
+Internet Service Provider 
+(ISP)
+System resources
+Aims to overload or crash 
+the network handling 
+software
+Application 
+resources
+Typically involves a 
+number of valid requests, 
+each of which consumes 
+significant resources, thus 
+limiting the ability of the 
+server to respond to 
+requests from other users
+--- PAGE 4 ---
+Classic DoS Attacks
+• Flooding ping command
+• Aim of this attack is to overwhelm the capacity of the 
+network connection to the target organization
+• Traffic can be handled by higher capacity links on the path, 
+but packets are discarded as capacity decreases
+• Source of the attack is clearly identified unless a spoofed 
+address is used
+• Network performance is noticeably affected
+--- PAGE 5 ---
+Source Address Spoofing
+• Use forged source addresses
+•
+Usually via the raw socket interface on operating systems
+•
+Makes attacking systems harder to identify
+• Attacker generates large volumes of packets that have the 
+target system as the destination address
+• Congestion would result in the router connected to the final, 
+lower capacity link
+• Requires network engineers to specifically query flow 
+information from their routers
+• Backscatter traffic 
+•
+Advertise routes to unused IP addresses to monitor attack traffic
+--- PAGE 6 ---
+SYN Spoofing
+• Common DoS attack
+• Attacks the ability of a server to respond to future 
+connection requests by overflowing the tables used to 
+manage them
+• Thus legitimate users are denied access to the server
+• Hence an attack on system resources, specifically the 
+network handling code in the operating system
+--- PAGE 7 ---
+Client
+Server
+Send SYN
+(seq = x)
+Receive SYN
+(seq = x)
+Send SYN-ACK
+(seq = y, ack = x+1)
+Receive SYN-ACK
+(seq = y, ack = x+1)
+Send ACK
+(ack = y+1)
+Receive ACK
+(ack = y+1)
+1
+2
+3
+Figure 7.2  TCP Three-Way Connection Handshake
+--- PAGE 8 ---
+Attacker
+Server
+Send SYN
+with spoofed src
+(seq = x)
+Send SYN-ACK
+(seq = y, ack = x+1)
+1
+2
+Spoofed Client
+Resend SYN-ACK
+after timeouts
+Assume failed
+connection
+request
+SYN-ACK’s to
+non-existant client
+discarded
+Figure7.3   TCP SYN Spoofing Attack
+--- PAGE 9 ---
+Flooding Attacks
+• Classified based on network protocol used
+• Intent is to overload the network capacity on some link to a server
+• Virtually any type of network packet can be used
+•Ping flood using ICMP echo request packets
+•Traditionally network administrators allow such packets into 
+their networks because ping is a useful network diagnostic tool
+ICMP flood
+•Uses UDP packets directed to some port number on the target 
+system
+UDP flood
+•Sends TCP packets to the target system
+•Total volume of packets is the aim of the attack rather than the 
+system code
+TCP SYN flood
+--- PAGE 10 ---
+DoS and DDoS Attacks
+•
+A Denial of Service (DoS) attack creates some sort of interruption in 
+network services to users, devices, or applications. The two types of DoS 
+attacks are as follows:
+• Overwhelming Quantity of Traffic - The threat actor sends an 
+enormous quantity of data at a rate that the network, host, or application 
+cannot handle.
+• Maliciously Formatted Packets - The threat actor sends a 
+maliciously formatted packet to a host or application, and the receiver is 
+unable to handle it.
+--- PAGE 11 ---
+Components of DDoS Attacks
+The following terms are used to describe the components of a DDoS:
+Component
+Description
+zombies
+A group of compromised hosts. These hosts 
+run malicious code. 
+bots
+Bots are malware that is designed to infect a 
+host and communicate with a handler system. 
+botnet
+A group of zombies that have been infected 
+using self-propagating malware and are 
+controlled by handlers.
+handlers
+A master command-and-control 
+(CnC or C2) server controlling groups of 
+zombies. 
+botmaster
+Enables unauthorized file transfer services 
+on end devices.
+--- PAGE 12 ---
+Botnets
+•
+A botnet is a network of compromised devices infected with malware, 
+controlled by a single attacker, or "bot herder," to launch large-scale 
+cyberattacks. These "bots" or "zombie" devices—which can include 
+computers, smartphones, and Internet of Things (IoT) devices—are controlled 
+remotely to perform malicious activities without their owners' knowledge.
+•
+Botnets are used for various illegal purposes, including Distributed Denial of 
+Service (DDoS) attacks, data theft, sending spam, and cryptocurrency 
+scams
+--- PAGE 13 ---
+Buffer Overflow Attack
+•
+The threat actor uses the buffer overflow DoS 
+attack to find a system memory-related flaw on a 
+server and exploit it.
+•
+For instance, a remote denial of service attack 
+vulnerability was discovered in Microsoft Windows 
+10, where the threat actor created malicious 
+code to access out-of-scope memory.
+•
+Another example is ping of death, where a threat 
+actor sends a ping of death, which is an echo 
+request in an IP packet that is larger than the 
+maximum packet size.
+•
+The receiving host cannot handle a packet size 
+and it would crash.
+•
+Note: It is estimated that one third of malicious 
+attacks are the result of buffer overflows.
+--- PAGE 14 ---
+Distributed Denial of Service 
+(DDoS) Attacks
+Use of multiple 
+systems to generate 
+attacks
+Attacker uses a flaw 
+in operating system 
+or in a common 
+application to gain 
+access and installs 
+their program on it 
+(zombie)
+Large collections of 
+such systems under 
+the control of one 
+attacker’s control 
+can be created, 
+forming a botnet
+--- PAGE 15 ---
+Hypertext Transfer Protocol 
+(HTTP) Based Attacks
+HTTP flood
+Slowloris
+•
+Attack that bombards Web 
+servers with HTTP requests
+•
+Consumes considerable 
+resources
+•
+Spidering
+•
+Bots starting from a given HTTP link 
+and following all links on the 
+provided Web site in a recursive 
+way 
+• Attempts to monopolize by 
+sending HTTP requests that 
+never complete
+• Eventually consumes Web 
+server’s connection capacity
+• Utilizes legitimate HTTP 
+traffic
+• Existing intrusion detection 
+and prevention solutions that  
+rely on signatures to detect 
+attacks will generally not 
+recognize Slowloris
+--- PAGE 16 ---
+Reflection Attacks
+• Attacker sends packets to a known service on the 
+intermediary with a spoofed source address of the actual 
+target system
+• When intermediary responds, the response is sent to the 
+target
+• “Reflects” the attack off the intermediary (reflector)
+• Goal is to generate enough volumes of packets to flood 
+the link to the target system without alerting the 
+intermediary
+• The basic defense against these attacks is blocking 
+spoofed-source packets
+--- PAGE 17 ---
+Figure 7.6  DNS Reflection Attack
+IP: a.b.c.d
+IP: a.b.c.d
+IP: j.k.l.m
+Victim
+Loop
+possible
+DNS
+Server
+Normal
+User
+Attacker
+DNS
+Server
+IP: w.x.y.z
+From: a.b.c.d:1792
+To: w.x.y.z.53
+From: w.x.y.z.53
+To: a.b.c.d:1792
+From: j.k.l.m:7
+To: w.x.y.z.53
+From: w.x.y.z.53
+To: j.k.l.m:7
+From: j.k.l.m:7
+To: w.x.y.z.53
+1
+1
+2
+2
+3
+IP: w.x.y.z
+--- PAGE 18 ---
+Attacker
+Reflector
+intermediaries
+Target
+Zombies
+Figure 7.7 Amplification Attack
+--- PAGE 19 ---
+DNS Amplification Attacks
+• Use packets directed at a legitimate DNS server as the 
+intermediary system
+• Attacker creates a series of DNS requests containing the 
+spoofed source address of the target system
+• Exploit DNS behavior to convert a small request to a much 
+larger response (amplification)
+• Target is flooded with responses
+• Basic defense against this attack is to prevent the use of 
+spoofed source addresses
+--- PAGE 20 ---
+DoS Attack Defenses
+• These attacks cannot be 
+prevented entirely
+• High traffic volumes may be 
+legitimate
+•
+High publicity about a specific site
+•
+Activity on a very popular site
+•
+Described as slashdotted, flash crowd, 
+or flash event 
+Attack prevention and preemption
+•Before attack
+Attack detection and filtering
+•During the attack
+Attack source traceback and 
+identification
+•During and after the attack
+Attack reaction
+•After the attack
+Four lines of defense against DDoS attacks
+--- PAGE 21 ---
+DoS Attack Prevention
+• Block spoofed source addresses
+• On routers as close to source as possible
+• Filters may be used to ensure path back to the claimed source 
+address is the one being used by the current packet
+• Filters must be applied to traffic before it leaves the ISP’s network 
+or at the point of entry to their network
+• Use modified TCP connection handling code
+• Cryptographically encode critical information in a cookie that is 
+sent as the server’s initial sequence number
+• Legitimate client responds with an ACK packet containing the 
+incremented sequence number cookie
+• Drop an entry for an incomplete connection from the TCP 
+connections table when it overflows
+--- PAGE 22 ---
+DoS Attack Prevention
+• Block IP directed broadcasts
+• Block suspicious services and combinations
+• Manage application attacks with a form of graphical 
+puzzle (captcha) to distinguish legitimate human 
+requests
+• Good general system security practices
+• Use mirrored and replicated servers when high-
+performance and reliability is required
+--- PAGE 23 ---
+Responding to DoS Attacks
+• Antispoofing, directed broadcast, and rate limiting filters 
+should have been implemented 
+• Ideally have network monitors and IDS to detect and notify 
+abnormal traffic patterns
+Good Incident Response Plan
+•Details on how to contact technical personal for ISP 
+•Needed to impose traffic filtering upstream
+•Details of how to respond to the attack
+--- PAGE 24 ---
+Responding to DoS Attacks
+• Identify type of attack
+• Capture and analyze packets 
+• Design filters to block attack traffic upstream
+• Or identify and correct system/application bug
+• Have ISP trace packet flow back to source
+• May be difficult and time consuming
+• Necessary if planning legal action
+• Implement contingency plan
+• Switch to alternate backup servers
+• Commission new servers at a new site with new addresses
+• Update incident response plan
+• Analyze the attack and the response for future handling
+--- PAGE 25 ---
+25
+Q & A
+--- PAGE 26 ---
+Thanks 
+26

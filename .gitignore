@@ -1,0 +1,37 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+build/
+dist/
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+
+# ---- Secrets / generated keys ----
+.env
+*.pem
+data/host_key.pem
+
+# ---- Runtime-generated artifacts (recreated by the honeypot / demo) ----
+**/data/quarantine/*
+!**/data/quarantine/.gitkeep
+**/data/tarpit.json
+**/data/iocs.jsonl
+**/data/response_actions.jsonl
+**/data/blocklist.txt
+
+# ---- OS / editor noise ----
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/
+
+# ---- Windows reserved-name junk ----
+NUL

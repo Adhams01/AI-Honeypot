@@ -1,0 +1,11 @@
+{
+  "n_wild": 800,
+  "pred_distribution": {
+    "brute_force_ssh": 0.581,
+    "recon": 0.252,
+    "web_recon": 0.149,
+    "malware_delivery": 0.016,
+    "brute_force_http": 0.001
+  },
+  "rule_agreement": 0.871
+}

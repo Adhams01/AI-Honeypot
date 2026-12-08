@@ -1,0 +1,46 @@
+# AI Honeypot — central configuration
+# Ports are high (2222/2121/8080) so the stack runs unprivileged on the dev host.
+# Inside the VirtualBox lab VM you may remap to 22/21/80.
+
+host: "0.0.0.0"
+ports:
+  ssh: 2222
+  ftp: 2121
+  http: 8080
+  dashboard: 5000
+
+paths:
+  logs: "data/logs/sessions.jsonl"
+  wild_logs: "data/wild/sessions.jsonl"
+  quarantine: "data/quarantine"
+  blocklist: "data/blocklist.txt"
+  iocs: "data/iocs.jsonl"
+  actions: "data/response_actions.jsonl"
+  artifacts: "artifacts"
+
+banners:
+  ssh: "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.6"
+  ftp: "vsftpd 3.0.5"
+  http_server: "Apache/2.4.54 (Ubuntu)"
+
+llm:
+  enabled: true
+  endpoint: "http://localhost:11434/api/generate"
+  model: "qwen2.5:3b"          # small local model via Ollama
+  timeout_s: 6
+  max_history: 12              # commands of context sent to the model
+  fallback_to_canned: true     # never let logging depend on the model
+
+tarpit:
+  base_delay_s: 0.4            # response delay for flagged brute_forcers
+  multiplier_per_flag: 1.8     # delay grows each repeated offence
+  max_delay_s: 8.0
+
+response:
+  dos_conn_threshold_per_min: 25   # conns/min from one IP -> rate-limit + block rule
+  block_rule_format: "iptables"    # iptables | netsh  (output format only)
+
+dataset:
+  n_sessions: 2500             # simulator default
+  labels: [recon, brute_force_ssh, brute_force_http, web_recon,
+           malware_delivery, dos_attempt, human_intruder, benign]

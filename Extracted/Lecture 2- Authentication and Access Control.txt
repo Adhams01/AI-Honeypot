@@ -1,0 +1,1403 @@
+--- PAGE 1 ---
+Lecture 2: Authentication and Access Control
+Dr. Ibrahim Gomaa
+DATE : 03/10/2025
+C-CS442
+Introduction to Computer Security
+--- PAGE 2 ---
+NIST SP 800-63-3 (Digital Authentication 
+Guideline, October 2016) defines digital user 
+authentication as:
+“The process of establishing 
+confidence in user identities that 
+are presented electronically to an 
+information system.”
+--- PAGE 3 ---
+The four means of authenticating 
+user identity are based on:
+Something
+the
+individual
+knows
+•Password, PIN, 
+answers to 
+prearranged 
+questions
+Something
+the
+individual
+possesses
+(token)
+•Smartcard, 
+electronic 
+keycard, 
+physical key
+Something
+the
+individual is
+(static
+biometrics)
+•Fingerprint, 
+retina, face
+Something
+the
+individual
+does
+(dynamic
+biometrics)
+•Voice pattern, 
+handwriting, 
+typing rhythm 
+--- PAGE 4 ---
+Figure 3.2  Multifactor Authentication 
+Client
+Client
+Authentication
+protocol
+Authentication
+logic using
+f rst factor
+Pass
+Fail
+Authentication
+protocol
+Authentication
+logic using
+second factor
+Pass
+Fail
+--- PAGE 5 ---
+Password-Based 
+Authentication
+• Widely used line of defense against 
+intruders
+o User provides name/login and password
+o System compares password with the one stored for that 
+specified login
+• The user ID:
+o Determines that the user is authorized to access the system
+o Determines the user’s privileges
+o Is used in discretionary access control
+--- PAGE 6 ---
+Password Vulnerabilities
+Offline 
+dictionary 
+attack
+Specific 
+account 
+attack
+Popular 
+password 
+attack
+Password 
+guessing 
+against 
+single user
+Workstation 
+hijacking
+Exploiting 
+user 
+mistakes
+Exploiting 
+multiple 
+password 
+use
+Electronic 
+monitoring
+--- PAGE 7 ---
+User ID
+Salt
+Password
+Load
+Select
+(a) Loading a new password
+(b) Verifying a password
+Figure 3.3  UNIX Password Scheme
+Salt
+•
+•
+•
+Password File
+Hash code
+User ID
+User id
+Salt
+Password File
+slow hash
+function
+Salt
+Hashed password
+Password
+slow hash
+function
+Compare
+Hash code
+--- PAGE 8 ---
+UNIX Implementation
+Original scheme
+• Up to eight printable characters in length
+• 12-bit salt used to modify DES encryption 
+into a one-way hash function
+• Zero value repeatedly encrypted 25 
+times
+• Output translated to 11 character 
+sequence
+Now regarded as 
+inadequate
+• Still often required for compatibility with 
+existing account management software 
+or multivendor environments
+--- PAGE 9 ---
+Improved 
+Implementations
+Much stronger hash/salt 
+schemes available for 
+Unix
+Recommended hash 
+function is based on MD5
+•Salt of up to 48-bits
+•Password length is unlimited
+•Produces 128-bit hash
+•Uses an inner loop with 1000 
+iterations to achieve slowdown
+OpenBSD uses Blowfish 
+block cipher based hash 
+algorithm called Bcrypt
+•Most secure version of Unix 
+hash/salt scheme
+•Uses 128-bit salt to create    
+192-bit hash value
+--- PAGE 10 ---
+Password Cracking
+Dictionary attacks
+•Develop a large dictionary 
+of possible passwords and 
+try each against the 
+password file
+•Each password must be 
+hashed using each salt 
+value and then compared 
+to stored hash values
+Rainbow table attacks
+•Pre-compute tables of 
+hash values for all salts
+•A mammoth table of hash 
+values 
+•Can be countered by using 
+a sufficiently large salt 
+value and a sufficiently 
+large hash length
+Password crackers 
+exploit the fact that 
+people choose easily 
+guessable passwords
+•Shorter password lengths 
+are also easier to crack
+John the Ripper
+•Open-source password 
+cracker first developed in 
+in 1996
+•Uses a combination of 
+brute-force and dictionary 
+techniques
+--- PAGE 11 ---
+Modern Approaches
+• Complex password policy
+o Forcing users to pick stronger passwords
+• However password-cracking techniques 
+have also improved
+o The processing capacity available for password cracking has 
+increased dramatically
+o The use of sophisticated algorithms to generate potential 
+passwords
+o Studying examples and structures of actual passwords in use
+--- PAGE 12 ---
+Password File Access Control
+Can block offline guessing attacks by denying access to 
+encrypted passwords
+Make 
+available 
+only to 
+privileged 
+users
+Shadow 
+password 
+file
+Vulnerabilities
+Weakness 
+in the OS 
+that allows 
+access to the 
+file
+Accident 
+with 
+permissions 
+making it 
+readable
+Users with 
+same 
+password 
+on other 
+systems
+Access from 
+backup 
+media
+Sniff 
+passwords 
+in network 
+traffic
+--- PAGE 13 ---
+Password Selection Strategies
+Complex password policy
+User is allowed to select their own password, however the system 
+checks to see if the password is allowable, and if  not, rejects it
+Goal is to  eliminate guessable passwords while allowing the user to 
+select a password that is memorable
+Reactive password checking
+System periodically runs its own password cracker to find guessable passwords
+Computer generated passwords
+Users have trouble remembering them
+User education
+Users can be told the importance of using hard to guess passwords and can be provided with guidelines for selecting strong passwords
+--- PAGE 14 ---
+Proactive Password 
+Checking
+• Rule enforcement
+o Specific rules that passwords must adhere to
+• Password checker
+o Compile a large dictionary of passwords not to use
+• Bloom filter
+o Used to build a table based on hash values
+o Check desired password against this table
+--- PAGE 15 ---
+Card Type 
+Defining Feature 
+Example 
+Embossed 
+Raised characters only, on 
+front 
+Old credit card 
+Magnetic stripe 
+Magnetic bar on back, characters on front 
+Bank card 
+Memory 
+Electronic memory inside 
+Prepaid phone card 
+Smart 
+ 
+Contact 
+ 
+Contactless 
+Electronic memory and processor inside 
+ Electrical contacts exposed on surface 
+ Radio antenna embedded inside 
+Biometric ID card 
+ 
+Types of Cards Used as Tokens 
+--- PAGE 16 ---
+Memory Cards
+•
+Can store but do not process data
+•
+The most common is the magnetic stripe card
+•
+Can include an internal electronic memory
+•
+Can be used alone for physical access
+o Hotel room
+o ATM
+•
+Provides significantly greater security when combined 
+with a password or PIN 
+•
+Drawbacks of memory cards include:
+o Requires a special reader
+o Loss of token
+o User dissatisfaction
+--- PAGE 17 ---
+Smart Tokens
+• Physical characteristics:
+o Include an embedded microprocessor
+o A smart token that looks like a bank card
+o Can look like calculators, keys, small portable objects
+• User interface:
+o Manual interfaces include a keypad and display                                  
+for human/token interaction
+• Electronic interface
+o A smart card or other token requires an electronic interface to 
+communicate with a compatible reader/writer
+o Contact and contactless interfaces
+• Authentication protocol:
+o Classified into three categories:  
+• Static
+• Dynamic password generator
+• Challenge-response 
+--- PAGE 18 ---
+Smart Cards
+• Most important category of smart token
+o Has the appearance of a credit card
+o Has an electronic interface
+o May use any of the smart token protocols
+• Contain:
+o An entire microprocessor
+• Processor
+• Memory 
+• I/O ports
+• Typically include three types of memory:
+o Read-only memory (ROM)
+• Stores data that does not change during the card’s life
+o Electrically erasable programmable ROM (EEPROM)
+• Holds application data and programs
+o Random access memory (RAM)
+• Holds temporary data generated when applications are executed
+--- PAGE 19 ---
+Biometric Authentication
+• Attempts to authenticate an individual based on 
+unique physical characteristics
+• Based on pattern recognition
+•  Is technically complex and expensive when 
+compared to passwords and tokens
+• Physical characteristics used include:
+o Facial characteristics
+o Fingerprints
+o Hand geometry
+o Retinal pattern 
+o Iris 
+o Signature 
+o Voice
+--- PAGE 20 ---
+--- PAGE 21 ---
+Remote User Authentication
+• Authentication over a network, the Internet, 
+or a communications link is more complex
+• Additional security threats such as:
+o Eavesdropping, capturing a password, 
+replaying an authentication sequence that has 
+been observed
+• Generally rely on some form of a challenge-
+response protocol to counter threats
+--- PAGE 22 ---
+Some Potential 
+Attacks, 
+Susceptible 
+Authenticators, 
+and 
+Typical Defenses 
+Attacks 
+Authenticators 
+Examples 
+Typical defenses 
+Client attack 
+Password 
+Guessing, exhaustive 
+search 
+Large entropy; limited 
+attempts 
+Token 
+Exhaustive search 
+Large entropy; limited 
+attempts, theft of object 
+requires presence 
+Biometric 
+False match 
+Large entropy; limited 
+attempts 
+Host attack 
+Password 
+Plaintext theft, 
+dictionary/exhaustive 
+search 
+Hashing; large entropy; 
+protection of password 
+database 
+Token 
+Passcode theft 
+Same as password; 1-time 
+passcode 
+Biometric 
+Template theft 
+Capture device 
+authentication; challenge 
+response 
+Eavesdropping, 
+theft, and 
+copying 
+Password 
+"Shoulder surfing" 
+User diligence to keep 
+secret; administrator 
+diligence to quickly revoke 
+compromised passwords; 
+multifactor authentication 
+Token 
+Theft, counterfeiting 
+hardware 
+Multifactor authentication; 
+tamper resistant/evident 
+token 
+Biometric 
+Copying (spoofing) 
+biometric 
+Copy detection at capture 
+device and capture device 
+authentication 
+Replay 
+Password 
+Replay stolen password 
+response 
+Challenge-response 
+protocol 
+Token 
+Replay stolen passcode 
+response 
+Challenge-response 
+protocol; 1-time passcode 
+Biometric 
+Replay stolen biometric 
+template response 
+Copy detection at capture 
+device and capture device 
+authentication via 
+challenge-response protocol 
+Trojan horse 
+Password, token, 
+biometric 
+Installation of rogue 
+client or capture device 
+Authentication of client or 
+capture device within 
+trusted security perimeter 
+Denial of 
+service 
+Password, token, 
+biometric 
+Lockout by multiple 
+failed authentications 
+Multifactor with token 
+--- PAGE 23 ---
+AUTHENTICATION
+SECURITY ISSUES
+Eavesdropping
+Adversary attempts to 
+learn the password by 
+some sort of attack that 
+involves the physical 
+proximity of user and 
+adversary
+Host Attacks
+Directed at the user 
+file at the host where 
+passwords, token 
+passcodes, or 
+biometric templates 
+are stored
+Replay
+Adversary repeats a 
+previously captured 
+user response
+Client Attacks
+Adversary attempts to 
+achieve user 
+authentication 
+without access to the 
+remote host or the 
+intervening 
+communications path
+Trojan Horse                                  
+An application or 
+physical device 
+masquerades as an 
+authentic application 
+or device for the 
+purpose of capturing a 
+user password, 
+passcode, or biometric
+Denial-of-Service                  
+Attempts to disable a 
+user authentication 
+service by flooding the 
+service with numerous 
+authentication 
+attempts
+--- PAGE 24 ---
+Access Control Definitions 
+1/2
+NISTIR 7298 defines access control as:
+  
+“the process of granting or denying 
+specific requests to: (1) obtain and use 
+information and related information 
+processing services; and (2) enter specific 
+physical facilities”
+--- PAGE 25 ---
+Access Control Definitions 
+2/2
+RFC 4949 defines access control as:
+  
+“a process by which use of system 
+resources is regulated according to a 
+security policy and is permitted only by 
+authorized entities (users, programs, 
+processes, or other systems) according to 
+that policy”
+--- PAGE 26 ---
+Access Control Principles
+• In a broad sense, all of computer security is 
+concerned with access control
+• RFC 4949 defines computer security as:
+  
+“measures that implement and assure 
+security services in a computer system, 
+particularly those that assure access control 
+service”
+--- PAGE 27 ---
+Source: Based on [SAND94].
+Source: Based on [SAND94].
+--- PAGE 28 ---
+Access Control Policies
+• Role-based access 
+control (RBAC)
+o
+Controls access based on the 
+roles that users have within the 
+system and on rules stating 
+what accesses are allowed to 
+users in given roles
+• Attribute-based access 
+control (ABAC)
+o
+Controls access based on 
+attributes of the user, the 
+resource to be accessed, and 
+current environmental 
+conditions
+• Discretionary access 
+control (DAC)
+o
+Controls access based on the 
+identity of the requestor and on 
+access rules (authorizations) 
+stating what requestors are (or 
+are not) allowed to do
+• Mandatory access 
+control (MAC)
+o
+Controls access based on 
+comparing security labels with 
+security clearances 
+--- PAGE 29 ---
+Subjects, Objects, and 
+Access Rights
+Subject
+An entity capable of 
+accessing objects
+Three classes
+•Owner
+•Group
+•World 
+Object
+A resource to which 
+access is controlled
+Entity used to contain 
+and/or receive 
+information
+Access 
+right
+Describes the way in 
+which a subject may 
+access an object
+Could include:
+•Read
+•Write
+•Execute
+•Delete
+•Create
+•Search 
+--- PAGE 30 ---
+Discretionary Access Control 
+(DAC) 
+• Scheme in which an entity may be granted access 
+rights that permit the entity, by its own violation, to 
+enable another entity to access some resource
+• Often provided using an access matrix
+o One dimension consists of identified subjects that may 
+attempt data access to the resources
+o The other dimension lists the objects that may be 
+accessed
+• Each entry in the matrix indicates the access rights 
+of a particular subject for a particular object
+--- PAGE 31 ---
+Own
+Read
+Write
+Read
+Write
+Own
+Read
+Write
+Read
+Read
+Write
+Read
+Own
+Read
+Write
+Own
+Read
+Write
+User A
+User B
+SUBJECTS
+OBJECTS
+User C
+File 2
+File 1
+(a) Access matrix
+File 3
+File 4
+ 
+Example of Access Control Structures
+--- PAGE 32 ---
+Own
+R
+W
+A
+File 1
+•
+Figure 4.2  Example of Access Control Structures
+(b) Access control lists for files of part (a)
+(c) Capability lists for files of part (a)
+R
+B
+•
+R
+W
+C
+File 1
+User C
+•
+R
+File 2
+•
+R
+W
+File 4
+File 1
+User B
+•
+R
+W
+File 2
+•
+•
+File 3
+File 4
+Own
+R
+W
+B
+File 2
+•
+R
+C
+Own
+R
+W
+Own
+R
+W
+Own
+R
+W
+Own
+R
+W
+File 1
+User A
+•
+File 3
+Own
+R
+W
+A
+File 3
+•
+W
+B
+Own
+R
+W
+B
+R
+File 4
+•
+C
+R
+--- PAGE 33 ---
+Subject 
+Access 
+Mode 
+Object 
+A 
+Own 
+File 1 
+A 
+Read 
+File 1 
+A 
+Write 
+File 1 
+A 
+Own 
+File 3 
+A 
+Read 
+File 3 
+A 
+Write 
+File 3 
+B 
+Read 
+File 1 
+B 
+Own 
+File 2 
+B 
+Read 
+File 2 
+B 
+Write 
+File 2 
+B 
+Write 
+File 3 
+B 
+Read 
+File 4 
+C 
+Read 
+File 1 
+C 
+Write 
+File 1 
+C 
+Read 
+File 2 
+C 
+Own 
+File 4 
+C 
+Read 
+File 4 
+C 
+Write 
+File 4 
+Authorization 
+Table 
+for Files in 
+Figure 4.2 
+(Table is on page 113 in the textbook)
+--- PAGE 34 ---
+control
+wakeup
+seek
+owner
+owner
+wakeup
+read
+owner
+owner
+control
+execute
+write
+stop
+owner
+control
+control
+read *
+write *
+* - copy flag set
+seek *
+S1
+S2
+SUBJECTS
+OBJECTS
+subjects
+files
+processes
+disk drives
+S3
+S2
+S1
+Figure 4.3  Extended Access Control Matrix
+S3
+F1
+F2
+P1
+P2
+D1
+D2
+--- PAGE 35 ---
+Protection Domains
+•
+Set of objects together with access rights to those objects
+•
+More flexibility when associating capabilities with 
+protection domains
+•
+In terms of the access matrix, a row defines a protection 
+domain
+•
+User can spawn processes with a subset of the access 
+rights of the user
+•
+Association between a process and a domain can be 
+static or dynamic
+•
+In user mode certain areas of memory are protected 
+from use and certain instructions may not be executed
+•
+In kernel mode privileged instructions may be executed 
+and protected areas of memory may be accessed
+--- PAGE 36 ---
+UNIX File Access Control
+• Control structures with key information needed for a particular file
+• Several file names may be associated with a single inode
+• An active inode is associated with exactly one file
+• File attributes, permissions and control information are sorted in the 
+inode
+• On the disk there is an inode table, or inode list, that contains the 
+inodes of all the files in the file system
+• When a file is opened its inode is brought into main memory and 
+stored in a memory resident inode table
+UNIX files are administered using inodes (index 
+nodes)
+• May contain files and/or other directories
+• Contains file names plus pointers to associated inodes
+Directories are structured in a hierarchical tree
+--- PAGE 37 ---
+UNIX 
+File Access Control
+⚫
+Unique user identification 
+number (user ID)
+⚫
+Member of a primary group 
+identified by a group ID
+⚫
+Belongs to a specific group
+⚫
+12 protection bits
+⚫
+Specify read, write, and 
+execute permission for the 
+owner of the file, members 
+of the group and all other 
+users
+⚫
+The owner ID, group ID, and 
+protection bits are part of the 
+file’s inode
+(a) Traditional UNIX approach (minimal access control list)
+rw-
+r--
+---
+Owner class
+Group class
+Other class
+user: :rw-
+group::r--
+other::---
+wner class
+oup class
+ther class
+Figure 4.5 UNIX File Access Control
+--- PAGE 38 ---
+Traditional UNIX 
+File Access Control
+⚫“Set user ID”(SetUID)
+⚫ “Set group ID”(SetGID)
+⚫System temporarily uses rights of the file owner/group in 
+addition to the real user’s rights when making access 
+control decisions
+⚫Enables privileged programs to access files/resources not 
+generally accessible
+⚫Sticky bit 
+⚫When applied to a directory it specifies that only the owner 
+of any file in the directory can rename, move, or delete 
+that file
+⚫Superuser 
+⚫Is exempt from usual access control restrictions
+⚫Has system-wide access
+--- PAGE 39 ---
+Access Control Lists (ACLs)
+in UNIX
+Modern UNIX systems support ACLs
+•FreeBSD, OpenBSD, Linux, Solaris
+FreeBSD
+•Setfacl command assigns a list of UNIX user IDs and groups
+•Any number of users and groups can be associated with a file
+•Read, write, execute protection bits
+•A file does not need to have an ACL
+•Includes an additional protection bit that indicates whether the file has an extended ACL
+When a process requests access to a file system object two steps 
+are performed:
+•Step 1 selects the most appropriate ACL
+•Step 2 checks if the matching entry contains sufficient permissions
+--- PAGE 40 ---
+Role 1
+Users
+Roles
+Figure 4.6  Users, Roles, and Resources
+Resources
+Role 2
+Role 3
+--- PAGE 41 ---
+control
+wakeup
+seek
+owner
+owner
+wakeup
+read
+owner
+owner
+control
+execute
+write
+stop
+owner
+control
+control
+read *
+write *
+seek *
+R1
+R2
+ROLES
+OBJECTS
+Rn
+R2
+R1
+Figure 4.7  Access Control Matrix Representation of RBAC
+Rn
+R2
+R1
+Rn
+F1
+F1
+P1
+P2
+D1
+D2
+U1
+U2
+U3
+U4
+U5
+U6
+Um
+--- PAGE 42 ---
+Director
+Engineer 1
+Engineer 2
+Engineering Dept
+Figure 4.9  Example of Role Hierarchy
+Project Lead 1
+Project Lead 2
+Production
+Engineer 1
+Quality
+Engineer 1
+Production
+Engineer 2
+Quality
+Engineer 2
+--- PAGE 43 ---
+Constraints - RBAC
+• Provide a means of adapting RBAC to the specifics 
+of administrative and security policies of an 
+organization
+• A defined relationship among roles or a condition 
+related to roles
+• Types:
+Mutually exclusive 
+roles
+•A user can only be 
+assigned to one role in 
+the set (either during a 
+session or statically)
+•Any permission 
+(access right) can be 
+granted to only one 
+role in the set
+Cardinality
+•Setting a maximum 
+number with respect 
+to roles
+Prerequisite roles
+•Dictates that a user 
+can only be assigned 
+to a particular role if it 
+is already assigned to 
+some other specified 
+role
+--- PAGE 44 ---
+Attribute-Based Access 
+Control (ABAC)
+Can define 
+authorizations 
+that express 
+conditions on 
+properties of 
+both the resource 
+and the subject
+Strength is its 
+flexibility and 
+expressive 
+power
+Main obstacle to 
+its adoption in 
+real systems has 
+been concern 
+about the 
+performance 
+impact of 
+evaluating 
+predicates on 
+both resource 
+and user 
+properties for 
+each access
+Web services 
+have been 
+pioneering 
+technologies 
+through the 
+introduction of 
+the eXtensible 
+Access Control 
+Markup 
+Language 
+(XAMCL)
+There is 
+considerable 
+interest in 
+applying the 
+model to cloud 
+services
+--- PAGE 45 ---
+ABAC Model: Attributes
+Subject 
+attributes
+• A subject is an 
+active entity that 
+causes information 
+to flow among 
+objects or changes 
+the system state
+• Attributes define the 
+identity and 
+characteristics of 
+the subject
+Object 
+attributes
+• An object (or 
+resource) is a 
+passive information 
+system-related 
+entity containing or 
+receiving 
+information
+• Objects have 
+attributes that can 
+be leverages to 
+make access 
+control decisions
+Environment 
+attributes
+• Describe the 
+operational, 
+technical, and even 
+situational 
+environment or 
+context in which the 
+information access 
+occurs
+• These attributes 
+have so far been 
+largely ignored in 
+most access control 
+policies
+--- PAGE 46 ---
+ABAC
+Distinguishable because it 
+controls access to objects 
+by evaluating rules against 
+the attributes of entities, 
+operations, and the 
+environment relevant to a 
+request
+Relies upon the evaluation 
+of attributes of the subject, 
+attributes of the object, 
+and a formal relationship 
+or access control rule 
+defining the allowable 
+operations for subject-
+object attribute 
+combinations in a given 
+environment
+Systems are capable of 
+enforcing DAC, RBAC, 
+and MAC concepts
+Allows an unlimited 
+number of attributes to be 
+combined to satisfy any 
+access control rule
+--- PAGE 47 ---
+Figure 4.10  ABAC Scenario 
+Subject
+Attributes
+Environmental
+Attributes
+Access Control
+Policies
+Access
+control
+mechanism
+Permit
+Deny
+Subject (user)
+2a
+2b
+2c
+2d
+1
+3
+Affiliation
+Clearance
+Name
+Etc.
+Security
+Temperature 
+Time
+Etc.
+Object
+Attributes
+Classification
+Owner
+Type
+Etc.
+--- PAGE 48 ---
+ABAC Policies
+A policy is a set of rules and relationships that govern allowable behavior 
+within an organization, based on the privileges of subjects and how 
+resources or objects are to be protected under which environment conditions
+Typically 
+written 
+from the 
+perspective 
+of the 
+object that 
+needs 
+protecting 
+and the 
+privileges 
+available to 
+subjects
+Privileges represent the authorized behavior of a subject 
+and are defined by an authority and embodied in a policy
+Other terms commonly used instead of privileges are: rights, 
+authorizations, and entitlements
+--- PAGE 49 ---
+Identity, Credential, and 
+Access Management (ICAM)
+• A comprehensive approach to managing and 
+implementing digital identities, credentials, and 
+access control
+• Developed by the U.S. government
+• Designed to:
+o
+Create trusted digital identity representations of individuals and 
+nonperson entities (NPEs)
+o
+Bind those identities to credentials that may serve as a proxy for the 
+individual of NPE in access transactions
+• A credential is an object or data structure that authoritatively binds 
+an identity to a token possessed and controlled by a subscriber
+o
+Use the credentials to provide authorized access to an agency’s 
+resources
+--- PAGE 50 ---
+Identity Management
+Concerned with assigning attributes to a 
+digital identity and connecting that digital 
+identity to an individual or NPE
+Goal is to establish a trustworthy digital 
+identity that is independent of a specific 
+application or context
+Most common approach to access control 
+for applications and programs is to create a 
+digital representation of an identity for the 
+specific use of the application or program
+Maintenance and protection of the identity 
+itself is  treated as secondary to the mission 
+associated with the application
+Final element is lifecycle management 
+which includes:
+•Mechanisms, policies, and procedures for protecting personal 
+identity information
+•Controlling access to identity data
+•Techniques for sharing authoritative identity data with applications 
+that need it
+•Revocation of an enterprise identity
+--- PAGE 51 ---
+Credential Management
+The management of the 
+life cycle of the credential
+Examples of credentials are smart cards, private/public 
+cryptographic keys, and digital certificates
+Encompasses five logical 
+components:
+An authorized individual sponsors an individual or entity 
+for a credential to establish the need for the credential
+The sponsored individual enrolls for the credential
+• Process typically consists of identity proofing and the capture of biographic 
+and biometric data
+• This step may also involve incorporating authoritative attribute data, 
+maintained by the identity management component
+A credential is produced
+• Depending on the credential type, production may involve encryption, the 
+use of a digital signature, the production of a smart card or other functions
+The credential is issued to the individual or NPE
+A credential must be maintained over its life cycle
+• Might include revocation, reissuance/replacement, reenrollment, expiration, 
+personal identification number (PIN) reset, suspension, or reinstatement
+--- PAGE 52 ---
+Access Management
+Deals with the management 
+and control of the ways 
+entities are granted access to 
+resources
+Covers both logical and 
+physical access
+May be internal to a system 
+or an external element
+Purpose is to ensure that the 
+proper identity verification 
+is made when an individual 
+attempts to access a security 
+sensitive building, computer 
+systems, or data
+Three support elements are 
+needed for an enterprise-
+wide access control facility:
+•Resource management
+•Privilege management
+•Policy management
+--- PAGE 53 ---
+Three support elements are needed for an 
+enterprise-wide access control facility:
+• Concerned with defining rules for a resource that requires access control
+• Rules would include credential requirements and what user attributes, 
+resource attributes, and environmental conditions are required for access 
+of a given resource for a given function
+Resource management
+• Concerned with establishing and maintaining the entitlement or privilege 
+attributes that comprise an individual’s access profile
+• These attributes represent features of an individual that can be used as the 
+basis for determining access decisions to both physical and logical 
+resources
+• Privileges are considered attributes that can be linked to a digital identity
+Privilege management
+• Governs what is allowable and unallowable in an access transaction
+Policy management
+--- PAGE 54 ---
+Identity Federation
+• Term used to describe the technology, standards, 
+policies, and processes that allow an organization 
+to trust digital identities, identity attributes, and 
+credentials created and issued by another 
+organization
+• Addresses two questions:
+o How do you trust identities of individuals from external 
+organizations who need access to your systems
+o How do you vouch for identities of individuals in your 
+organization when they need to collaborate with external 
+organizations
+--- PAGE 55 ---
+(a) Traditional triangle of parties involved in an exchange of identity information
+(Possible contract)
+Terms of Service
+(TOS) agreement
+Terms of Service
+(TOS) agreement
+Identity
+Service
+Provider
+Relying
+Party
+Users
+Figure 4.13  Identity Information Exchange Approaches
+--- PAGE 56 ---
+Open Identity Trust 
+Framework
+OpenID
+•An open standard that allows users to be 
+authenticated by certain cooperating sites 
+using a third party service
+OIDF
+•OpenID Foundation is an international 
+nonprofit organization of individuals 
+and companies committed to enabling, 
+promoting, and protecting OpenID
+technologies
+ICF
+•Information Card Foundation is a 
+nonprofit community of companies and 
+individuals working together to evolve 
+the Information Card ecosystem
+OITF
+•Open Identity Trust Framework is a 
+standardized, open specification of a 
+trust framework for identity and 
+attribute exchange, developed jointly by 
+OIDF and ICF
+OIX
+•Open Identity Exchange Corporation is 
+an independent, neutral, international 
+provider of certification trust frameworks 
+conforming to the OITF model
+AXN
+•Attribute Exchange Network is an online 
+Internet-scale gateway for identity 
+service providers and relying parties to 
+efficiently access user asserted, 
+permissioned, and verified online 
+identity attributes in high volumes at 
+affordable costs
+--- PAGE 57 ---
+Figure 4.13  Identity Information Exchange Approaches
+(B) Identity attribute exchange elements
+Identity
+Service
+Providers
+Relying
+Parties
+Users
+Trust Framework
+Providers
+Assessors
+& Auditors
+Dispute
+Resolvers
+Attribute Providers
+Attribute Exchange
+Network
+--- PAGE 58 ---
+58
+Q & A
+--- PAGE 59 ---
+Thanks 
+59

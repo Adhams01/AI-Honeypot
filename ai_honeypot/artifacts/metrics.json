@@ -1,0 +1,91 @@
+{
+  "best_model": "random_forest",
+  "candidates": {
+    "random_forest": {
+      "cv_f1_macro_mean": 0.9293,
+      "cv_f1_macro_std": 0.0115
+    },
+    "gradient_boosting": {
+      "cv_f1_macro_mean": 0.919,
+      "cv_f1_macro_std": 0.0118
+    }
+  },
+  "test_accuracy": 0.912,
+  "test_f1_macro": 0.9066,
+  "per_class_f1": {
+    "benign": 0.9765,
+    "brute_force_http": 0.8611,
+    "brute_force_ssh": 0.9313,
+    "dos_attempt": 0.9574,
+    "human_intruder": 0.882,
+    "malware_delivery": 0.8132,
+    "recon": 0.9689,
+    "web_recon": 0.8623
+  },
+  "n_train": 1875,
+  "n_test": 625,
+  "clustering": {
+    "kmeans_k": 8,
+    "silhouette": 0.3174,
+    "dbscan": {
+      "eps": 2.0,
+      "n_clusters": 22,
+      "noise_frac": 0.233,
+      "silhouette": 0.3701
+    },
+    "cluster_profiles": {
+      "n": {
+        "0": 518,
+        "1": 298,
+        "2": 239,
+        "3": 246,
+        "4": 175,
+        "5": 239,
+        "6": 375,
+        "7": 410
+      },
+      "profile": {
+        "0": "credential-stuffer (bot)",
+        "1": "human operator",
+        "2": "web scanner",
+        "3": "probe/bot",
+        "4": "scripted intruder",
+        "5": "credential-stuffer (bot)",
+        "6": "probe/bot",
+        "7": "web scanner"
+      }
+    }
+  },
+  "anomaly": {
+    "held_out_class": "malware_delivery",
+    "novel_flag_rate": 0.834,
+    "known_flag_rate": 0.05,
+    "precision_at_k": 0.713,
+    "k": 181,
+    "model_saved": "isolation_forest inside model.joblib bundle"
+  },
+  "attck": {
+    "sessions_tagged": 2500,
+    "tactic_freq": {
+      "TA0001 Initial Access": 1740,
+      "TA0006 Credential Access": 816,
+      "TA0007 Discovery": 757,
+      "TA0043 Reconnaissance": 701,
+      "TA0002 Execution": 354,
+      "TA0040 Impact": 195,
+      "TA0003 Persistence": 164,
+      "TA0010 Exfiltration": 146
+    }
+  },
+  "wild_eval": {
+    "n_wild": 800,
+    "pred_distribution": {
+      "brute_force_ssh": 0.581,
+      "recon": 0.252,
+      "web_recon": 0.149,
+      "malware_delivery": 0.016,
+      "brute_force_http": 0.001
+    },
+    "rule_agreement": 0.871
+  }
+}

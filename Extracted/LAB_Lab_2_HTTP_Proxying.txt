@@ -1,0 +1,54 @@
+--- PAGE 1 ---
+Lab 2
+Fall 2026
+--- PAGE 2 ---
+Agenda
+Traffic Sniffing
+Proxy 
+Repeater 
+Intruder
+Burp Suite
+Wireshark
+HTTP Protocol
+HTTP Request
+HTTP Response 
+HTTP Authentication
+--- PAGE 3 ---
+HTTP Protocol
+--- PAGE 4 ---
+HTTP Request
+HTTP Response
+--- PAGE 5 ---
+GET Method
+POST Method
+--- PAGE 6 ---
+PUT Method
+PATCH Method
+--- PAGE 7 ---
+DELETE Method
+--- PAGE 8 ---
+QUERY Method
+--- PAGE 9 ---
+HEAD Method
+--- PAGE 10 ---
+TRACE Method
+--- PAGE 11 ---
+--- PAGE 12 ---
+Authenticated Request
+--- PAGE 13 ---
+unauthenticated Request
+--- PAGE 14 ---
+Wireshark
+--- PAGE 15 ---
+Wireshark
+--- PAGE 16 ---
+--- PAGE 17 ---
+Burp Suite
+--- PAGE 18 ---
+Proxy Tab
+--- PAGE 19 ---
+Repeater Tab
+--- PAGE 20 ---
+Intruder Tab
+--- PAGE 21 ---
+Try Yourself !

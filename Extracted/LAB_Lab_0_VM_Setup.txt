@@ -1,0 +1,42 @@
+--- PAGE 1 ---
+Virtual Machines
+Fall 2026
+--- PAGE 2 ---
+Virtual Box
+Open Source
+VMware
+Paid License
+Free for personal use
+--- PAGE 3 ---
+Downloads
+Open oracle and download Oracle VM Virtualbox
+Download the .ova file for cyberops. Files
+Download the .iso file from kali linux website Link
+--- PAGE 4 ---
+Launching a VM From .ova Files
+Open “Oracle VM Virtualbox”.
+Click on the top left File -> Import Appliance
+Select the .ova file that are downloaded.
+Click Next, then Import.
+--- PAGE 5 ---
+Launching a VM From .iso Files
+Open “Oracle VM Virtualbox”.
+Click on “New” and add the iso file.
+Click Next, then Import.
+--- PAGE 6 ---
+Select each one of the VMs → click Settings.
+ Go to the Network tab.
+For Adapter 1:
+Set Attached to: → Internal Network.
+Name: type ‘lab’ (you can choose any name, but both VMs must have the same name).
+4.​ Repeat the same steps for the CyberOps VM.
+Important: Both VMs must be on the same Internal network.
+Setting Up Lab Netwrok
+--- PAGE 7 ---
+Login Creds
+--- PAGE 8 ---
+Assigning Static IPs
+--- PAGE 9 ---
+Ping Test
+--- PAGE 10 ---
+Thank you !
