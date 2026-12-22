@@ -141,7 +141,7 @@ def figure(doc, filename, width=5.8, caption=None):
             para(doc, caption, italic=True, size=9, align=WD_ALIGN_PARAGRAPH.CENTER)
 
 
-TEAM = "Adham Sobhy   ·   Mohamed Maged   ·   Yassin Sameh"
+TEAM = "Adham Sobhy   ·   Mohamed Maged   ·   Yassin Sameh   ·   Youssef"
 
 # =================================================================
 # DOCUMENT 1: FINAL TECHNICAL REPORT
@@ -171,7 +171,8 @@ para(doc, "We present the design, implementation and evaluation of an AI-powered
           "prevent→detect→respond loop with tar-pit delays, rate-limiting, block-rule generation and "
           "IOC export, surfaced through a live Flask dashboard and a desktop console. On a stratified "
           f"held-out split the classifier reaches {M['test_accuracy']:.1%} accuracy and "
-          f"{M['test_f1_macro']:.3f} macro-F1 (5-fold CV {M['candidates']['random_forest']['cv_f1_macro_mean']:.3f}), "
+          f"{M['test_f1_macro']:.3f} macro-F1 across {len(PC)} attack classes (5-fold CV "
+          f"{M['candidates']['random_forest']['cv_f1_macro_mean']:.3f}), "
           "exceeding the 0.85 target. We also measure lab→wild generalization on a simulated "
           "internet-style traffic set. All training data is synthetic and the 'wild' set is a "
           "realistic simulation, not a live-VPS capture; these limitations are stated explicitly in "
@@ -372,8 +373,11 @@ para(doc, "A lightweight Flask dashboard (dashboard/app.py) tails the session lo
           "for each new session, calls the exported model, and displays a live feed with predicted "
           "label, confidence, SHAP reasons, ATT&CK tag, anomaly flag and response actions. A "
           "customtkinter desktop console (gui.py) lets the operator pick which services to run, "
-          "start/stop the stack, fire canned attacks (recon, dir-bust, HTTP brute force, Slowloris, "
-          "full wave) and watch sessions arrive live — no Kali needed for a quick demo. A single "
+          "start/stop the stack, fire canned attacks (recon, web recon, SSH/HTTP/FTP brute force, "
+          "Slowloris DoS, full wave) and watch sessions arrive live — no Kali needed for a quick "
+          "demo. The console offers two modes: core mode runs the honeypot + ML scoring and records "
+          "every verdict without acting on it; advanced mode additionally starts the dashboard and "
+          "the automated response engine (tar-pit, rate-limit, block rules, IOC export). A single "
           "command (run_demo.py demo) starts services + response engine + dashboard and replays live "
           "attacks at localhost.")
 
@@ -393,6 +397,15 @@ rows = [["Class", "F1"]]
 for c, v in sorted(PC.items(), key=lambda kv: -kv[1]):
     rows.append([c, f"{v:.4f}"])
 table(doc, rows, widths=[3.5, 1.5])
+ABL = M.get("ablation_no_keystroke") or {}
+if ABL:
+    para(doc, f"Ablation study: retraining without the four keystroke-dynamics features "
+              f"({', '.join(ABL['dropped_features'])}; {ABL['n_features']} features remain) yields "
+              f"macro-F1 {ABL['test_f1_macro']:.4f} vs {M['test_f1_macro']:.4f} — a delta of "
+              f"{M['test_f1_macro'] - ABL['test_f1_macro']:+.4f}. On synthetic data the behavioral "
+              "features contribute marginally because classes are already separable by credential "
+              "and command patterns; we expect them to matter more on noisy real-world traffic "
+              "(Section 12 discusses this honestly).")
 para(doc, "The hardest class is malware_delivery (F1 "
           f"{PC['malware_delivery']:.3f}): a typed, human-like malware drop overlaps human_intruder, "
           "and a malware session that leaves no upload is hard to distinguish from interactive "
@@ -553,7 +566,7 @@ title_page(
     doc,
     ["AI-Powered Honeypot", "Workload Plan"],
     "Task Breakdown & Execution Record — Equal Share",
-    [(TEAM + "   ·   [Member 4 — TBD]", True),
+    [(TEAM, True),
      ("Instructor: Dr. Ibrahim Gomaa", False),
      ("December 2026", False)],
 )
@@ -564,73 +577,72 @@ para(doc, "Every task has a definition of done (DoD). A task counts only when it
           "pipeline stage end-to-end plus a share of cross-cutting work (dataset review, demo "
           "rehearsals, report sections). This document records the plan as executed; the final "
           "status of each stage is summarized at the end.")
-para(doc, "Member 4 was not confirmed; their platform/docs duties were absorbed by the team so the "
-          "project could be delivered complete. The fourth seat remains open on the official form.",
+para(doc, "Member 4 — Youssef: Platform, Integration & Documentation. The fourth seat was open "
+          "during planning; Youssef's duties were integrated and the seat is now filled.",
      italic=True)
 
 table(doc, [
     ["Member", "Role", "Owns", "Shared duties"],
-    ["Adham Sobhy", "Honeypot Developer", "Fake services + LLM-adaptive shell, keystroke-aware logger, virtual fs", "Attacks his own honeypot; demo co-lead"],
-    ["Mohamed Maged", "Network & Attack Engineer", "VM net, attack scripts, lab + simulated wild datasets", "Honeypot realism feedback"],
-    ["Yassin Sameh", "ML Engineer", "Features, classifier + SHAP, clustering, anomaly, ATT&CK map, wild-vs-lab eval", "Log schema with Adham; dataset QA"],
-    ["Member 4 (TBD)", "Platform & Docs Lead", "Response engine, dashboard, report, slides, integration & testing", "Covered by the team this submission"],
+    ["Adham Sobhy", "Honeypot Developer", "Fake services + optional LLM shell, keystroke-aware logger, virtual fs, quarantine", "Services must stay up during all attack runs; demo co-lead"],
+    ["Mohamed Maged", "Attack & Wild-Data Engineer", "VM lab net, Kali attack runs, pcaps, Snort comparison, VPS wild arm", "Feeds Adham's honeypot; labels sanity-checked by Yassin"],
+    ["Yassin Sameh", "ML Engineer", "Features, classifier + SHAP, clustering, anomaly, ATT&CK map, wild-vs-lab eval + ablation", "Log schema with Adham; interprets results for report"],
+    ["Youssef", "Platform & Delivery Lead", "Response engine, dashboard, console, report, slides, video, repo polish", "Integration owner; demo rehearsal lead"],
 ], widths=[1.3, 1.7, 2.6, 1.9])
 
 doc.add_heading("Member 1 — Adham Sobhy: Honeypot Development", 1)
-para(doc, "Goal: a working multi-service, AI-adaptive honeypot that logs rich, structured data.", italic=True)
+para(doc, "Goal: a working multi-service honeypot that logs rich, structured data and survives real attacks.", italic=True)
 table(doc, [
     ["#", "Task", "Details", "Definition of Done"],
-    ["A1", "Repo & skeleton", "Git repo, folder layout, config, requirements.txt", "Teammates clone & run"],
-    ["A2", "Session logger", "JSONL: one record/session — IP/port, timestamps, keystroke deltas, protocol, credentials, inputs, replies", "Valid JSON per session; schema.md"],
-    ["A3", "Fake SSH service", "paramiko server: OpenSSH banner, plausible auth, session/channel handling", "Hydra + manual ssh connect"],
-    ["A4", "LLM-adaptive shell", "Commands → Ollama with session context + virtual fs; canned fallback; timeout guard", "Coherent mkdir/cd/ls; works offline"],
-    ["A5", "Fake FTP service", "USER/PASS, fake LIST, PASV/EPSV, captured RETR/STOR", "Hydra FTP mode + ftp client work"],
-    ["A6", "Fake HTTP login", "Flask CMS/admin page; logs POSTs (user/pass/UA/path); 403/404 catch dir-busting", "Burp Intruder visible in logs"],
-    ["A7", "Traps & payload capture", "Slowloris-tolerant endpoint; wget/curl/upload payloads quarantined", "Slowloris + upload sessions logged; files stored"],
-    ["A8", "Polish & unit tests", "Realistic banners/delays/errors; pytest for logger + services", "'Looks real' checklist + pytest green"],
+    ["A1", "Repo & skeleton", "Git repo, folder layout, config.yaml, requirements.txt", "Teammates clone & run"],
+    ["A2", "Session logger + schema", "JSONL: one record/session — IP/port, timestamps, keystroke deltas, credentials, commands, requests, uploads; schema.md", "Valid JSON per session; schema.md + validator"],
+    ["A3", "Fake SSH service", "paramiko server: OpenSSH banner, auth (accept on 3rd try), slow-human auth window, exec mode, interactive shell, keystroke timing, paste detection", "ssh -p 2222 works end-to-end; brute force logged"],
+    ["A4", "Fake FTP service", "USER/PASS, fake LIST, PASV/EPSV data channel, STOR→quarantine; per-IP campaign aggregation", "ftplib + Hydra FTP mode work; brute force = one session"],
+    ["A5", "Fake HTTP login", "Flask CMS/admin page; POST /login cred capture; dir-busting catch-all; scan/login session split", "Burp Intruder + gobuster visible as separate labeled sessions"],
+    ["A6", "LLM-adaptive shell (stretch)", "Commands → Ollama with session context + virtual fs; canned fallback; timeout guard", "Coherent mkdir/cd/ls when enabled; canned path always works"],
+    ["A7", "Traps & payload capture", "Slowloris-tolerant endpoint; wget/curl/upload payloads quarantined (sha256 + strings)", "Payload sessions logged; files stored in data/quarantine/"],
+    ["A8", "Hardening & tests", "Realistic banners/delays; edge cases (slow auth, exec mode, idle shells); pytest", "pytest green; survives Maged's Kali attack run without crashes"],
 ], widths=[0.5, 1.5, 3.4, 2.1])
 
-doc.add_heading("Member 2 — Mohamed Maged: Network & Attack Engineering", 1)
-para(doc, "Goal: the lab network runs and both datasets are generated.", italic=True)
+doc.add_heading("Member 2 — Mohamed Maged: Attack & Wild-Data Engineering", 1)
+para(doc, "Goal: real tools attack the honeypot, real internet attacks it too — both become evidence.", italic=True)
 table(doc, [
     ["#", "Task", "Details", "Definition of Done"],
-    ["M1", "Network topology", "VirtualBox internal net 'lab' (extends Lab 0): Kali .10, honeypot .20", "VMs ping; services reachable"],
-    ["M2", "Recon scripts", "nmap -sV/-sS, masscan, gobuster/dirb vs honeypot", "recon + web_recon sessions logged"],
-    ["M3", "Brute-force scripts", "Hydra (SSH+FTP, rockyou subset), Burp Intruder / python HTTP fuzzer", "brute_force_* sessions logged"],
-    ["M4", "Malware delivery", "msfvenom payloads (Lab 4) via wget/curl/upload in sessions", "malware_delivery sessions + captured files"],
-    ["M5", "DoS scenarios", "Slowloris script, hping3 SYN flood (short controlled bursts)", "dos_attempt sessions logged"],
-    ["M6", "Human & benign traffic", "Interactive manual sessions (real typing); benign scripted logins", "human_intruder + benign labels"],
-    ["M7", "Simulated wild arm", "Internet-style attack mix via simulator 'wild' mode (VPS capture left as future work)", "wild dataset generated & held out"],
-    ["M8", "Dataset orchestration", "Each scenario varied wordlists/timing; label sanity checks; reconstructed reference pcaps", f"{N_LAB:,} labeled + {N_WILD} wild; data/pcaps/ organized"],
+    ["M1", "Network topology", "VirtualBox internal net 'lab' (extends Lab 0): Kali .10, honeypot .20 — or dev-host ports 2222/2121/8080", "VMs ping; services reachable from Kali"],
+    ["M2", "Recon attacks", "nmap -sV/-sS, masscan, gobuster/dirb/nikto vs honeypot (Lab 1 tools)", "recon + web_recon sessions logged from real tools"],
+    ["M3", "Brute-force attacks", "Hydra SSH+FTP (rockyou subset), Burp Intruder / python HTTP fuzzer", "brute_force_* sessions logged; creds captured"],
+    ["M4", "Malware delivery", "msfvenom payloads (Lab 4) fetched via wget/curl/upload inside sessions", "malware_delivery sessions + quarantined files"],
+    ["M5", "DoS scenarios", "slowloris.py + hping3 SYN flood (short controlled bursts)", "dos_attempt sessions + block rule generated"],
+    ["M6", "Human & benign traffic", "Interactive manual sessions (real typing); benign scripted logins", "human_intruder + benign labels present"],
+    ["M7", "VPS wild arm", "Deploy per deploy/VPS_WILD.md: low-interaction only, egress-restricted, ~48h collect, export logs, destroy VPS", "Real attacker sessions in data/wild/ + teardown verified"],
+    ["M8", "PCAPs + Snort comparison", "tcpdump/tshark during Kali runs → data/pcaps/; run snort/rules.rules on captures; export alerts", "PCAPs archived; Snort alert counts per class in report"],
 ], widths=[0.5, 1.5, 3.4, 2.1])
 
 doc.add_heading("Member 3 — Yassin Sameh: Machine Learning", 1)
-para(doc, "Goal: sessions in → attack type + attacker profile + explanation + ATT&CK tag out.", italic=True)
+para(doc, "Goal: sessions in → attack type + attacker profile + explanation + ATT&CK tag out — proven, not assumed.", italic=True)
 table(doc, [
     ["#", "Task", "Details", "Definition of Done"],
     ["Y1", "Log schema", "Define JSON schema with Adham (incl. keystroke-timing fields)", "schema.md + validator"],
-    ["Y2", "Feature extractor", "features.py: JSONL → DataFrame (~36 features)", "DataFrame reproducible from logs"],
-    ["Y3", "EDA notebook", "Class balance, distributions, correlations", "01_eda.ipynb (executed)"],
-    ["Y4", "Classifier + SHAP", "RF/GBM, stratified CV, per-class F1, confusion matrix; SHAP reasons", f"Macro-F1 {M['test_f1_macro']:.3f} ≥ 0.85; 02_classification.ipynb"],
+    ["Y2", "Feature extractor", "features.py: JSONL → DataFrame (~35 features, 6 groups)", "DataFrame reproducible from logs"],
+    ["Y3", "EDA notebook", "Class balance, distributions, correlations — incl. new brute_force_ftp class", "01_eda.ipynb (executed)"],
+    ["Y4", "Classifier + SHAP", "RF/GBM, stratified CV, per-class F1, confusion matrix; SHAP reasons (TreeExplainer + permutation fallback)", f"Macro-F1 {M['test_f1_macro']:.3f} ≥ 0.85; 02_classification.ipynb"],
     ["Y5", "Clustering", "K-Means/DBSCAN attacker profiles; silhouette", "03_clustering.ipynb + interpretation"],
-    ["Y6", "Anomaly detection", "Isolation Forest on known attacks; held-out class; precision@k", "04_anomaly.ipynb"],
-    ["Y7", "ATT&CK + wild eval", "Rule/keyword tactic tagging; lab model scored on simulated wild", "05_attck_wild.ipynb + findings"],
-    ["Y8", "Model export", "joblib pipeline + predict(session) → label (+ SHAP + anomaly + tactic)", "Dashboard & response engine import it"],
+    ["Y6", "Anomaly detection", "Isolation Forest on known attacks; held-out malware class; precision@k", "04_anomaly.ipynb"],
+    ["Y7", "ATT&CK + wild-vs-lab eval", "Rule/keyword tactic tagging; lab model scored on wild set — simulated now, REAL VPS data when M7 lands; write the comparison", "05_attck_wild.ipynb + findings incl. real-wild numbers"],
+    ["Y8", "Model export + ablation", "joblib pipeline + predict(session); ablation: retrain without ks_* features → macro-F1 delta", "Dashboard & response engine import it; ablation delta in metrics.json"],
 ], widths=[0.5, 1.5, 3.4, 2.1])
 
-doc.add_heading("Member 4 — [TBD]: Platform, Integration & Documentation", 1)
-para(doc, "Goal: everything glued together, demonstrable, self-defending, well-written. "
-          "Covered by the team this submission.", italic=True)
+doc.add_heading("Member 4 — Youssef: Platform, Integration & Delivery", 1)
+para(doc, "Goal: everything glued together, demonstrable, self-defending, polished, and submittable.", italic=True)
 table(doc, [
     ["#", "Task", "Details", "Definition of Done"],
     ["P1", "Dashboard", "Flask: live feed, label, SHAP reason, ATT&CK tag, anomaly, actions", "Live attack → labeled, explained row <5s"],
-    ["P2", "Response engine", "Label→action: tar-pit, rate-limit, block-rule/IOC export", "Detected brute-force measurably slowed"],
-    ["P3", "Integration", "Wire honeypot → extractor → model → response/dashboard; one command starts all", "run_demo works on clean clone"],
-    ["P4", "Testing", "Unit + regression tests; edge cases (empty/malformed sessions, LLM offline)", "pytest green"],
-    ["P5", "Final report", "Intro, related work, architecture, methodology, results, limitations, lecture mapping", "Report complete & reviewed"],
-    ["P6", "Final slides", "Presentation deck with results, figures, demo frames", "Rehearsed"],
-    ["P7", "Repo quality", "README, setup guide, requirements, LICENSE, .gitignore, schema.md", "Outsider sets up <30 min"],
-    ["P8", "Desktop console", "customtkinter launcher: pick services, fire attacks, live feed", "gui.py runs the demo without Kali"],
+    ["P2", "Response engine", "Label→action: tar-pit, rate-limit, block-rule/IOC export; core/advanced modes", "Detected brute-force measurably slowed; verdicts recorded in core mode"],
+    ["P3", "Desktop console", "customtkinter gui.py: pick services, advanced switch, attack buttons, live feed", "gui.py runs the demo without Kali"],
+    ["P4", "Integration", "Wire honeypot → extractor → model → response/dashboard; run_demo.py + full_test.py", "Clean-clone run works; full_test 6/6 verdicts correct"],
+    ["P5", "Testing", "Unit + regression tests; edge cases (empty/malformed sessions, LLM offline, slow auth)", "pytest green (19+)"],
+    ["P6", "Report final pass", "Screenshots (GUI feed, dashboard, quarantine, metrics.json); Snort-vs-ML paragraph; references; refresh all metrics numbers", "Report complete, numbers match artifacts/metrics.json"],
+    ["P7", "Slides + rehearsal", "Per-member demo split (Adham honeypot / Maged attacks / Yassin ML / Youssef platform); two rehearsals", "Rehearsed end-to-end"],
+    ["P8", "Video + repo polish", "Record clean demo run (backup + appendix); AGENTS.md reproduction note; remove pycache/test logs/stray files", "Doctor reproduces in <5 min; repo clean"],
 ], widths=[0.5, 1.5, 3.4, 2.1])
 
 doc.add_heading("Cross-cutting responsibilities (everyone)", 1)
@@ -657,9 +669,10 @@ for item in [
     "Live demo: attack → honeypot logs → dashboard shows label + SHAP reason → tar-pit slows the attacker.",
     "LLM shell holds a coherent fake session (mkdir/cd/ls without breaking character); canned fallback works offline.",
     f"Classifier macro-F1 ≥ 0.85 on held-out sessions (achieved {M['test_f1_macro']:.3f}); interpretable attacker clusters.",
-    "Lab→wild generalization measured on the simulated wild set and discussed honestly in the report.",
+    "Lab→wild generalization measured on the VPS-collected real wild set (fallback: simulated wild if deploy window missed).",
+    "Signature-vs-ML comparison: Snort alerts on Kali pcaps contrasted with our classifier verdicts on the same traffic.",
     "Every lecture (1–4) and lab (0–4) is referenced in the final report.",
-    "Clean repository the doctor can reproduce in under 30 minutes.",
+    "Clean repository the doctor can reproduce in under 5 minutes; demo video recorded as backup.",
 ]:
     doc.add_paragraph(item, style="List Number")
 

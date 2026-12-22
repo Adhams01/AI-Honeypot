@@ -15,8 +15,8 @@ from flask import Flask, request, Response
 from .schema import Session
 from response import policy
 
-GAP_S = 60          # idle gap that closes an HTTP "session"
-FLUSH_EVERY_S = 15
+GAP_S = 15          # idle gap that closes an HTTP "session"
+FLUSH_EVERY_S = 3   # flusher tick — sessions land in the log within ~18s
 
 LOGIN_PAGE = """<!doctype html><html><head><title>SiteAdmin — Login</title>
 <style>body{{font-family:Arial;background:#f0f2f5;display:flex;justify-content:center;
@@ -41,12 +41,21 @@ class SessionTracker:
         self.logger = logger
         self._sessions: dict[str, Session] = {}
         self._last: dict[str, float] = {}
+        self._class: dict[str, str] = {}        # ip -> "login" | "scan"
         self._lock = threading.Lock()
 
     def record(self, ip: str, src_port: int, method: str, path: str,
                ua: str, status: int, creds: dict | None = None):
+        # credential submissions are a distinct activity from scanning —
+        # split sessions on class change so brute force isn't diluted by
+        # the dir-bust that preceded it (and vice versa)
+        cls = "login" if creds is not None else "scan"
         with self._lock:
             s = self._sessions.get(ip)
+            if (s is not None and self._class.get(ip) not in (None, cls)
+                    and s.http_requests):
+                self._flush_locked(ip)
+                s = None
             if s is None or time.time() - self._last.get(ip, 0) > GAP_S:
                 if s is not None:
                     self._flush_locked(ip)
@@ -55,6 +64,7 @@ class SessionTracker:
                 s.open()
                 self._sessions[ip] = s
             self._last[ip] = time.time()
+            self._class[ip] = cls
             s.add_http(method, path, ua, status)
             if creds:
                 s.add_cred(creds.get("username", ""), creds.get("password", ""))
@@ -73,6 +83,7 @@ class SessionTracker:
     def _flush_locked(self, ip):
         s = self._sessions.pop(ip, None)
         self._last.pop(ip, None)
+        self._class.pop(ip, None)
         if s:
             s.close()
             self.logger.write(s)
@@ -138,6 +149,7 @@ def _flusher(tracker: SessionTracker, stop: threading.Event):
     while not stop.is_set():
         tracker.flush_idle()
         stop.wait(FLUSH_EVERY_S)
+    tracker.flush_all()          # don't lose pending sessions on shutdown
 
 
 def serve(cfg: dict, logger, stop: threading.Event):

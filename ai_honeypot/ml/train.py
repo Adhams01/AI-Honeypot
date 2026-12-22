@@ -90,10 +90,19 @@ def train_classifier(df: pd.DataFrame, outdir: Path):
     fig.savefig(outdir / "confusion_matrix.png", dpi=120)
     plt.close(fig)
 
-    # SHAP — global importance + per-session top reasons
-    explainer = shap.TreeExplainer(best_clf)
-    sv = explainer.shap_values(X_te)
-    sv_arr = sv.values if hasattr(sv, "values") else np.asarray(sv)
+    # SHAP — global importance + per-session top reasons.
+    # TreeExplainer only supports binary GBM; for multiclass fall back to a
+    # permutation explainer on a background sample (same (n, feats, classes)
+    # layout downstream).
+    bg = X_tr.sample(min(50, len(X_tr)), random_state=42)
+    try:
+        explainer = shap.TreeExplainer(best_clf)
+        sv = explainer.shap_values(X_te)
+        sv_arr = sv.values if hasattr(sv, "values") else np.asarray(sv)
+    except Exception:
+        perm = shap.PermutationExplainer(
+            lambda d: best_clf.predict_proba(d), bg, max_evals=2 * len(FEATURE_COLS))
+        sv_arr = np.asarray(perm(X_te.iloc[:200]).values)
     if sv_arr.ndim == 3:                      # (n, feats, classes)
         mean_abs = np.abs(sv_arr).mean(axis=(0, 2))
     else:
@@ -120,9 +129,33 @@ def train_classifier(df: pd.DataFrame, outdir: Path):
                              "shap": float(per[j])} for j in top]}) + "\n")
 
     joblib.dump({"model": best_clf, "feature_cols": FEATURE_COLS,
-                 "label_encoder": le, "model_name": best_name},
+                 "label_encoder": le, "model_name": best_name,
+                 "bg_sample": bg},
                 outdir / "model.joblib")
-    return metrics, best_clf, le
+    return metrics, best_clf, le, bg
+
+
+def ablation_baseline(df: pd.DataFrame) -> dict:
+    """Retrain without the keystroke-dynamics (biometric) features.
+
+    Proves the Lecture-2-inspired behavioral features carry signal: if
+    macro-F1 drops, typing rhythm is doing real work, not decoration.
+    """
+    drop = [c for c in FEATURE_COLS if c.startswith("ks_")]
+    keep = [c for c in FEATURE_COLS if c not in drop]
+    X = df[keep].fillna(0)
+    le = LabelEncoder()
+    y = le.fit_transform(df["label"])
+    X_tr, X_te, y_tr, y_te = train_test_split(
+        X, y, test_size=0.25, stratify=y, random_state=42)
+    clf = RandomForestClassifier(n_estimators=300, n_jobs=-1,
+                                 class_weight="balanced_subsample",
+                                 random_state=42)
+    clf.fit(X_tr, y_tr)
+    pred = clf.predict(X_te)
+    return {"dropped_features": drop, "n_features": len(keep),
+            "test_f1_macro": round(float(f1_score(y_te, pred, average="macro")), 4),
+            "test_accuracy": round(float(accuracy_score(y_te, pred)), 4)}
 
 
 # ---------------- clustering ----------------
@@ -233,7 +266,11 @@ def wild_eval(clf, le, wild_path: str, outdir: Path) -> dict:
     # rule-based pseudo-labels for the wild set → agreement score
     def pseudo(s_feat):
         if s_feat["n_creds"] >= 5:
-            return "brute_force_ssh" if s_feat["svc_ssh"] else "brute_force_http"
+            if s_feat["svc_ssh"]:
+                return "brute_force_ssh"
+            if s_feat["svc_ftp"]:
+                return "brute_force_ftp"
+            return "brute_force_http"
         if s_feat["n_http_reqs"] >= 8:
             return "web_recon"
         if s_feat["n_download_cmds"] > 0 or s_feat["n_uploads"] > 0:
@@ -274,13 +311,21 @@ def main():
     outdir.mkdir(parents=True, exist_ok=True)
 
     df = load_jsonl(a.logs)
+    df = df.dropna(subset=["label"])   # live-captured sessions have no label
     assert not df.empty and "label" in df.columns, "no labeled sessions — run simulator first"
     print(f"[train] {len(df)} sessions, {df['label'].nunique()} classes")
 
     print("[train] classifier…")
-    metrics, clf, le = train_classifier(df, outdir)
+    metrics, clf, le, bg = train_classifier(df, outdir)
     print(f"        best={metrics['best_model']} acc={metrics['test_accuracy']} "
           f"macroF1={metrics['test_f1_macro']}")
+
+    print("[train] ablation (no keystroke features)…")
+    metrics["ablation_no_keystroke"] = ablation_baseline(df)
+    delta = (metrics["test_f1_macro"]
+             - metrics["ablation_no_keystroke"]["test_f1_macro"])
+    print(f"        baseline macroF1={metrics['ablation_no_keystroke']['test_f1_macro']}"
+          f"  delta={delta:+.4f}")
 
     print("[train] clustering…")
     metrics["clustering"] = cluster(df, outdir)
@@ -291,9 +336,18 @@ def main():
     metrics["anomaly"], iso = anomaly(df)
     print("       ", metrics["anomaly"])
     if iso is not None:
-        bundle = joblib.load(outdir / "model.joblib")
-        bundle["isolation_forest"] = iso
-        joblib.dump(bundle, outdir / "model.joblib")
+        # Rebuild the bundle in memory and write once. Loading the freshly
+        # written model.joblib and re-dumping to the same path can fail on
+        # Windows with EINVAL while the file handle is still being released.
+        bundle = {"model": clf, "feature_cols": FEATURE_COLS,
+                  "label_encoder": le, "model_name": metrics["best_model"],
+                  "bg_sample": bg, "isolation_forest": iso}
+        # Write to a temp file and atomically replace the target: dumping
+        # directly over the freshly written model.joblib can fail on Windows
+        # with EINVAL while the old file handle is still being released.
+        tmp = outdir / "model.joblib.tmp"
+        joblib.dump(bundle, tmp)
+        os.replace(tmp, outdir / "model.joblib")
 
     print("[train] ATT&CK tagging…")
     metrics["attck"] = tag_all(a.logs, outdir)

@@ -29,7 +29,17 @@ class Predictor:
         self.le = b["label_encoder"]
         self.name = b.get("model_name", "model")
         self.iso = b.get("isolation_forest")
-        self._explainer = shap.TreeExplainer(self.model)
+        self._explainer = None
+        self._perm = None
+        try:
+            self._explainer = shap.TreeExplainer(self.model)
+        except Exception:
+            # multiclass GBM etc. — permutation explainer on the stored
+            # background sample (added to the bundle at train time)
+            bg = b.get("bg_sample")
+            if bg is not None:
+                self._perm = shap.PermutationExplainer(
+                    lambda d: self.model.predict_proba(d), bg)
 
     def predict(self, session: dict) -> dict:
         feat = extract(session)
@@ -50,18 +60,25 @@ class Predictor:
             "model": self.name,
         }
         try:
-            sv = self._explainer.shap_values(x)
-            sv = sv.values if hasattr(sv, "values") else np.asarray(sv)
-            if sv.ndim == 3:
-                per = sv[0][:, idx]
-            elif sv.ndim == 2 and sv.shape[0] == len(self.le.classes_):
-                per = sv[idx]
+            if self._explainer is not None:
+                sv = self._explainer.shap_values(x)
+                sv = sv.values if hasattr(sv, "values") else np.asarray(sv)
+                if sv.ndim == 3:
+                    per = sv[0][:, idx]
+                elif sv.ndim == 2 and sv.shape[0] == len(self.le.classes_):
+                    per = sv[idx]
+                else:
+                    per = sv[0]
+            elif self._perm is not None:
+                arr = np.asarray(self._perm(x).values)
+                per = arr[0][:, idx] if arr.ndim == 3 else arr[0]
             else:
-                per = sv[0]
-            top = np.argsort(np.abs(per))[::-1][:3]
-            out["shap_reasons"] = [
-                {"feature": self.cols[i], "value": float(x_arr[0, i]),
-                 "shap": float(per[i])} for i in top]
+                per = None
+            if per is not None:
+                top = np.argsort(np.abs(per))[::-1][:3]
+                out["shap_reasons"] = [
+                    {"feature": self.cols[i], "value": float(x_arr[0, i]),
+                     "shap": float(per[i])} for i in top]
         except Exception:
             out["shap_reasons"] = []
         if self.iso is not None:

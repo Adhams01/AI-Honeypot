@@ -21,12 +21,17 @@ import socket
 import string
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from honeypot.schema import Session, now_iso  # noqa: E402
 
 R = random.Random(2026)
+
+# Fixed generation window so `prep` is reproducible: re-running it yields the
+# same features and metrics (only volatile inner timestamps differ).
+BASE_TS = datetime(2026, 12, 15, tzinfo=timezone.utc).timestamp()
 
 # ---------------- wordlists (rockyou-style, Lab 2 link) ----------------
 USERS = ["root", "admin", "ubuntu", "user", "test", "oracle", "postgres",
@@ -126,6 +131,27 @@ def g_brute_http(base):
         for _ in range(R.randint(5, 20)):
             s.add_http("GET", R.choice(SCAN_PATHS), UAS["gobuster"], R.choice([404, 403, 200]))
     return _done(s, base, R.uniform(6, 95))
+
+
+def g_brute_ftp(base):
+    """FTP brute force — aggregated per-IP campaign (USER/PASS per attempt,
+    optional post-auth poking once the 3rd try 'succeeds')."""
+    s = _mk("ftp", "brute_force_ftp", base)
+    slow = R.random() < 0.2
+    n = R.randint(3, 7) if slow else R.randint(8, 60)
+    poked = False
+    for i in range(n):
+        u, p = R.choice(USERS), R.choice(PASSES)
+        s.add_command(f"USER {u}")
+        s.add_cred(u, p)
+        s.add_command(f"PASS {p}")
+        if i == 2 and not poked and R.random() < 0.6:
+            poked = True                       # auth succeeded — explore a bit
+            for c in R.sample(["SYST", "PWD", "PASV", "LIST",
+                               "CWD /var/www/html", "RETR .env", "TYPE I"],
+                              R.randint(1, 4)):
+                s.add_command(c)
+    return _done(s, base, R.uniform(10, 120))
 
 
 def g_web_recon(base):
@@ -235,13 +261,15 @@ def g_wild(base):
 
 
 GEN = {"recon": g_recon, "brute_force_ssh": g_brute_ssh,
-       "brute_force_http": g_brute_http, "web_recon": g_web_recon,
+       "brute_force_ftp": g_brute_ftp, "brute_force_http": g_brute_http,
+       "web_recon": g_web_recon,
        "malware_delivery": g_malware, "dos_attempt": g_dos,
        "human_intruder": g_human, "benign": g_benign, "wild": g_wild}
 
-WEIGHTS = {"recon": 0.14, "brute_force_ssh": 0.22, "brute_force_http": 0.12,
+WEIGHTS = {"recon": 0.12, "brute_force_ssh": 0.18, "brute_force_ftp": 0.08,
+           "brute_force_http": 0.12,
            "web_recon": 0.14, "malware_delivery": 0.06, "dos_attempt": 0.08,
-           "human_intruder": 0.12, "benign": 0.12}
+           "human_intruder": 0.12, "benign": 0.10}
 
 # Behaviourally confusable neighbours. An attacker's *intent* (the label) does
 # not always match its *observable behaviour* (the features): a human intruder
@@ -255,9 +283,10 @@ CONFUSE = {
     "malware_delivery": ["human_intruder", "brute_force_ssh"],
     "human_intruder":   ["malware_delivery", "brute_force_ssh", "benign"],
     "brute_force_http": ["web_recon"],
+    "brute_force_ftp":  ["recon", "benign"],
     "web_recon":        ["brute_force_http", "recon"],
-    "recon":            ["web_recon", "benign"],
-    "benign":           ["human_intruder", "recon"],
+    "recon":            ["web_recon", "benign", "brute_force_ftp"],
+    "benign":           ["human_intruder", "recon", "brute_force_ftp"],
     "dos_attempt":      ["brute_force_ssh"],
 }
 P_SWAP = 0.11
@@ -266,7 +295,7 @@ P_SWAP = 0.11
 def generate(n: int, out_path: str):
     labels = list(WEIGHTS)
     probs = [WEIGHTS[k] for k in labels]
-    base = time.time() - 86400 * 2
+    base = BASE_TS
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "a", encoding="utf-8") as f:
         for i in range(n):
@@ -284,7 +313,7 @@ def generate(n: int, out_path: str):
 
 
 def generate_wild(n: int, out_path: str):
-    base = time.time() - 3600 * 30
+    base = BASE_TS - 3600 * 30
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "a", encoding="utf-8") as f:
         for i in range(n):
@@ -326,6 +355,45 @@ def _http_login(host, port, user, pw):
         pass
 
 
+def _ssh_brute(host, port, user="admin", tries=8):
+    """Hydra-style password spray over one SSH transport (paramiko)."""
+    try:
+        import paramiko
+        t = paramiko.Transport(socket.create_connection((host, port), 5))
+        t.start_client(timeout=5)
+        for pw in PASSES[:tries]:
+            if t.is_authenticated():          # honeypot accepts on 3rd try —
+                break                         # further auth calls would hang
+            try:
+                t.auth_password(user, pw)
+            except paramiko.AuthenticationException:
+                pass
+            except Exception:
+                break
+        t.close()
+    except OSError:
+        pass
+
+
+def _ftp_brute(host, port, user="admin", tries=8):
+    """FTP USER/PASS spray (stdlib ftplib)."""
+    import ftplib
+    for pw in PASSES[:tries]:
+        try:
+            f = ftplib.FTP()
+            f.connect(host, port, timeout=5)
+            f.login(user, pw)
+            f.quit()
+            return
+        except ftplib.error_perm:
+            try:
+                f.close()
+            except Exception:
+                pass
+        except OSError:
+            return
+
+
 def _slowloris(host, port, n=25, hold=10):
     socks = []
     try:
@@ -350,18 +418,23 @@ def _slowloris(host, port, n=25, hold=10):
 
 
 LIVE_ATTACKS = {
-    "recon":            lambda h, p: _ssh_probe(h, p["ssh"]),
-    "web_recon":        lambda h, p: [_http_get(h, p["http"], x, "gobuster/3.6")
-                                     for x in SCAN_PATHS[:8]],
-    "brute_force_http": lambda h, p: [_http_login(h, p["http"], u, pw)
-                                     for u, pw in itertools.product(USERS[:4], PASSES[:4])],
-    "dos_attempt":      lambda h, p: _slowloris(h, p["http"], 20, 8),
+    "recon":             ("ssh",  lambda h, p: _ssh_probe(h, p["ssh"])),
+    "brute_force_ssh":   ("ssh",  lambda h, p: _ssh_brute(h, p["ssh"])),
+    "web_recon":         ("http", lambda h, p: [_http_get(h, p["http"], x, "gobuster/3.6")
+                                     for x in SCAN_PATHS[:8]]),
+    "brute_force_http":  ("http", lambda h, p: [_http_login(h, p["http"], u, pw)
+                                     for u, pw in itertools.product(USERS[:4], PASSES[:4])]),
+    "brute_force_ftp":   ("ftp",  lambda h, p: _ftp_brute(h, p["ftp"])),
+    "dos_attempt":       ("http", lambda h, p: _slowloris(h, p["http"], 20, 8)),
 }
+
+# which honeypot service each attack needs
+ATTACK_SERVICE = {k: v[0] for k, v in LIVE_ATTACKS.items()}
 
 
 def live_one(label: str, host: str, ports: dict):
     """Run one named live attack against the honeypot (used by the GUI console)."""
-    fn = LIVE_ATTACKS[label]
+    fn = LIVE_ATTACKS[label][1]
     intended = Path("data/logs/intended_labels.jsonl")
     intended.parent.mkdir(parents=True, exist_ok=True)
     fn(host, ports)

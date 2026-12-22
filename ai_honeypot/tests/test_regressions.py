@@ -147,8 +147,9 @@ def test_predictor_shap_reasons():
     s = {"service": "ssh", "duration_s": 12.0,
          "credentials": [{"user": "root", "pass": "123456"}] * 30}
     v = p.predict(s)
-    assert v["label"] in ("brute_force_ssh", "brute_force_http", "dos_attempt",
-                          "human_intruder", "malware_delivery", "recon", "web_recon", "benign")
+    assert v["label"] in ("brute_force_ssh", "brute_force_ftp", "brute_force_http",
+                          "dos_attempt", "human_intruder", "malware_delivery",
+                          "recon", "web_recon", "benign")
     assert isinstance(v["shap_reasons"], list) and len(v["shap_reasons"]) > 0
     assert all({"feature", "value", "shap"} <= set(r) for r in v["shap_reasons"])
 

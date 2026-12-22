@@ -24,7 +24,7 @@ banners:
   http_server: "Apache/2.4.54 (Ubuntu)"
 
 llm:
-  enabled: true
+  enabled: false             # canned responses only — set true + pull a model for adaptive shell
   endpoint: "http://localhost:11434/api/generate"
   model: "qwen2.5:3b"          # small local model via Ollama
   timeout_s: 6
@@ -42,5 +42,5 @@ response:
 
 dataset:
   n_sessions: 2500             # simulator default
-  labels: [recon, brute_force_ssh, brute_force_http, web_recon,
+  labels: [recon, brute_force_ssh, brute_force_ftp, brute_force_http, web_recon,
            malware_delivery, dos_attempt, human_intruder, benign]

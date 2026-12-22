@@ -15,8 +15,9 @@ from typing import Any
 
 SERVICES = ("ssh", "ftp", "http")
 LABELS = (
-    "recon", "brute_force_ssh", "brute_force_http", "web_recon",
-    "malware_delivery", "dos_attempt", "human_intruder", "benign", "wild",
+    "recon", "brute_force_ssh", "brute_force_ftp", "brute_force_http",
+    "web_recon", "malware_delivery", "dos_attempt", "human_intruder",
+    "benign", "wild",
 )
 
 

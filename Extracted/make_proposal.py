@@ -269,7 +269,7 @@ textbox(s, Inches(1.15), Inches(4.3), Inches(11.6), Inches(0.6),
 rect(s, Inches(1.15), Inches(5.1), Inches(10.9), Pt(1.5), BORDER)
 textbox(s, Inches(1.15), Inches(5.3), Inches(11.6), Inches(1.4),
         [("FINAL PROJECT SUBMISSION", 14, True, TXT),
-         ("Adham Sobhy    ·    Mohamed Maged    ·    Yassin Sameh", 16, False, BODY),
+         ("Adham Sobhy    ·    Mohamed Maged    ·    Yassin Sameh    ·    Youssef", 16, False, BODY),
          ("Instructor: Dr. Ibrahim Gomaa   —   Egypt University of Informatics (EUI)   —   December 2026",
           12, False, MUTED)])
 textbox(s, Inches(11.9), Inches(7.0), Inches(1.2), Inches(0.3),
@@ -665,11 +665,11 @@ table(s, [
     ["Adham Sobhy", "Honeypot Developer", "Fake services + LLM-adaptive shell,\nkeystroke-aware logger, virtual fs", "Attacks vs own honeypot;\ndemo co-lead"],
     ["Mohamed Maged", "Network & Attack Engineer", "VM net, attack scripts,\nlab + simulated wild datasets", "Honeypot realism feedback"],
     ["Yassin Sameh", "ML Engineer", "Features, classifier + SHAP, clustering,\nanomaly, ATT&CK map, wild-vs-lab eval", "Log schema with Adham"],
-    ["Member 4 (TBD)", "Platform & Docs Lead", "Response engine, dashboard,\nreport, slides, integration & tests", "Covered by the team\nthis submission"],
+    ["Youssef", "Platform & Docs Lead", "Response engine, dashboard,\nreport, slides, integration & tests", "Covered by the team\nthis submission"],
 ], CX, 1.35, CW, 3.7, col_widths=[1.6, 2.7, 4.35, 2.3], fsize=12)
 textbox(s, Inches(CX), Inches(5.5), Inches(CW), Inches(1.0),
-        [("Each member owns one pipeline stage end-to-end + shared duties. The fourth seat remains "
-          "open on the official form; its duties were absorbed so the project is delivered complete.",
+        [("Each member owns one pipeline stage end-to-end + shared duties. The fourth seat is "
+          "filled by Youssef; his platform/docs duties are integrated.",
           12.5, False, MUTED, PP_ALIGN.CENTER)])
 
 # ================= SLIDE 20: RISKS & LIMITATIONS =================

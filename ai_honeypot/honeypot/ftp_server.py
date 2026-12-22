@@ -2,16 +2,24 @@
 
 USER/PASS accepted on 3rd try (captures brute-force), PASV data channel for
 LIST / RETR / STOR (uploads land in quarantine).
+
+Sessions are aggregated per source IP (like the HTTP tracker): a brute-force
+campaign opens many short control connections, and the ML features need the
+whole campaign as ONE session — same model as real FTP log analysis.
 """
 from __future__ import annotations
 
 import socket
 import threading
 import time
+from collections import defaultdict
 
 from .quarantine import quarantine
 from .schema import Session
 from response import policy
+
+GAP_S = 30          # idle gap that closes an aggregated FTP session
+FLUSH_EVERY_S = 5
 
 ACCEPT_ON_ATTEMPT = 3
 FAKE_LIST = ("-rw-r--r-- 1 admin admin   220 Oct 16 12:01 index.php\r\n"
@@ -25,8 +33,57 @@ FAKE_FILES = {
 }
 
 
+class FtpTracker:
+    """Merges per-connection FTP sessions into per-IP campaign sessions."""
+
+    def __init__(self, cfg, logger):
+        self.cfg = cfg
+        self.logger = logger
+        self._agg: dict[str, Session] = {}
+        self._last: dict[str, float] = {}
+        self._lock = threading.Lock()
+
+    def merge(self, s: Session):
+        with self._lock:
+            ip = s.src_ip
+            agg = self._agg.get(ip)
+            if agg is None or time.time() - self._last.get(ip, 0) > GAP_S:
+                if agg is not None:
+                    self._flush_locked(ip)
+                agg = Session(src_ip=ip, src_port=s.src_port, service="ftp",
+                              dst_port=s.dst_port)
+                agg.open()
+                self._agg[ip] = agg
+            self._last[ip] = time.time()
+            agg.credentials.extend(s.credentials)
+            agg.commands.extend(s.commands)
+            agg.uploads.extend(s.uploads)
+            agg.http_requests.extend(s.http_requests)
+            agg.meta.update(s.meta)
+            agg.banner_grabbed = agg.banner_grabbed or s.banner_grabbed
+            agg.connections_count += 1
+
+    def flush_idle(self):
+        with self._lock:
+            for ip in [ip for ip, t in self._last.items()
+                       if time.time() - t > GAP_S]:
+                self._flush_locked(ip)
+
+    def flush_all(self):
+        with self._lock:
+            for ip in list(self._agg):
+                self._flush_locked(ip)
+
+    def _flush_locked(self, ip):
+        s = self._agg.pop(ip, None)
+        self._last.pop(ip, None)
+        if s:
+            s.close()
+            self.logger.write(s)
+
+
 class _Session:
-    def __init__(self, conn, addr, cfg, logger):
+    def __init__(self, conn, addr, cfg, logger, tracker: FtpTracker):
         self.c = conn
         self.addr = addr
         self.cfg = cfg
@@ -34,6 +91,7 @@ class _Session:
         self.s = Session(src_ip=addr[0], src_port=addr[1], service="ftp",
                          dst_port=cfg["ports"]["ftp"])
         self.s.open()
+        self.tracker = tracker
         self.tries = 0
         self.authed = False
         self.user = ""
@@ -184,15 +242,25 @@ class _Session:
         return b"".join(chunks)
 
     def _finish(self):
-        self.s.close()
-        self.logger.write(self.s)
         try:
-            self.c.close()
-        except Exception:
-            pass
+            self.tracker.merge(self.s)   # aggregate into per-IP campaign session
+        finally:
+            try:
+                self.c.close()
+            except Exception:
+                pass
+
+
+def _flusher(tracker: FtpTracker, stop: threading.Event):
+    while not stop.is_set():
+        tracker.flush_idle()
+        stop.wait(FLUSH_EVERY_S)
+    tracker.flush_all()          # don't lose pending sessions on shutdown
 
 
 def serve(cfg: dict, logger, stop: threading.Event):
+    tracker = FtpTracker(cfg, logger)
+    threading.Thread(target=_flusher, args=(tracker, stop), daemon=True).start()
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     sock.bind((cfg["host"], cfg["ports"]["ftp"]))
@@ -204,6 +272,7 @@ def serve(cfg: dict, logger, stop: threading.Event):
             client, addr = sock.accept()
         except socket.timeout:
             continue
-        threading.Thread(target=lambda c=client, a=addr: _Session(c, a, cfg, logger).run(),
+        threading.Thread(target=lambda c=client, a=addr:
+                         _Session(c, a, cfg, logger, tracker).run(),
                          daemon=True).start()
     sock.close()

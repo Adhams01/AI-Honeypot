@@ -1,11 +1,13 @@
 {
   "n_wild": 800,
   "pred_distribution": {
-    "brute_force_ssh": 0.581,
-    "recon": 0.252,
-    "web_recon": 0.149,
-    "malware_delivery": 0.016,
-    "brute_force_http": 0.001
+    "brute_force_ssh": 0.584,
+    "recon": 0.255,
+    "web_recon": 0.148,
+    "malware_delivery": 0.009,
+    "brute_force_http": 0.002,
+    "brute_force_ftp": 0.001,
+    "human_intruder": 0.001
   },
-  "rule_agreement": 0.871
+  "rule_agreement": 0.866
 }

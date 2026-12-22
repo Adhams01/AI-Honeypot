@@ -23,6 +23,7 @@ python run_demo.py prep     # generate 2,500 labeled + 800 wild sessions, train 
 python run_demo.py demo     # start honeypot+dashboard+response, replay live attacks
 python run_demo.py up       # services only (for manual/Kali attacks)
 python run_demo.py status   # counts of sessions/IOCs/block rules
+python full_test.py         # full-stack smoke test: all services + all attacks
 ```
 
 ### Tests, notebooks & evidence (optional dev extras)
@@ -37,17 +38,21 @@ python attacks/make_pcaps.py        # rebuild reference packet captures (scapy)
 - `schema.md` — the session-log contract shared by honeypot / ML / dashboard.
 - `notebooks/` — EDA, classification, clustering, anomaly, ATT&CK + wild analysis.
 - `data/pcaps/` — reconstructed reference captures (see its README for disclosure).
+- `snort/` — signature rules per attack class (signature-vs-ML comparison arm).
+- `deploy/VPS_WILD.md` — runbook for the 48h real-internet ("wild") collection.
 
 ### AI Honeypot Console (gui.py)
 
-Dark desktop app — pick which service(s) to run instead of all three:
+Dark desktop app — the simplest way to run the project:
 
-- Toggle **SSH / FTP / HTTP** honeypots independently (any combination)
-- Toggle the **response engine** and **web dashboard**
+- Tick **SSH / FTP / HTTP** honeypots independently (any combination)
+- **Core mode** (default): honeypot + live ML verdicts in the feed
+- **Advanced mode** (one switch): adds web dashboard + auto-response
+  (tar-pit, block rules, IOCs)
 - One-click **attack buttons** (recon probe, dir-bust, HTTP brute force,
   Slowloris DoS, full wave) — no Kali needed for a quick demo
 - **Live session feed**: service, source IP, captured creds, commands,
-  payload flags, and the engine's verdict inline
+  payload flags, and the verdict inline
 
 Dashboard: http://localhost:5000 — live feed with label, confidence, ATT&CK
 tag, SHAP reasons, and response actions.

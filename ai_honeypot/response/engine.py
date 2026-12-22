@@ -20,14 +20,16 @@ from collections import defaultdict
 from . import policy
 from .blocklist import append_blocklist, append_ioc
 
-ACTED = {"brute_force_ssh", "brute_force_http", "dos_attempt",
-         "malware_delivery", "recon", "web_recon", "human_intruder"}
+ACTED = {"brute_force_ssh", "brute_force_ftp", "brute_force_http",
+         "dos_attempt", "malware_delivery", "recon", "web_recon",
+         "human_intruder"}
 
 
 class ResponseEngine:
-    def __init__(self, cfg: dict, predictor=None):
+    def __init__(self, cfg: dict, predictor=None, act_enabled: bool = True):
         self.cfg = cfg
         self.predictor = predictor            # ml.predict.Predictor or None
+        self.act_enabled = act_enabled        # False = verdicts only, no actions
         self.log_path = cfg["paths"]["logs"]
         self.seen: set[str] = set()
         self.conn_times: dict[str, list[float]] = defaultdict(list)
@@ -47,9 +49,14 @@ class ResponseEngine:
     def act(self, session: dict, verdict: dict) -> dict:
         ip = session.get("src_ip", "")
         label = verdict.get("label", "")
+        if label == "benign" or label == "unscored" or label == "":
+            return {"actions": []}
+        if not self.act_enabled:
+            self._record(session, verdict, [])   # verdict visible, no actions
+            return {"actions": []}
         actions = []
 
-        if label in ("brute_force_ssh", "brute_force_http"):
+        if label in ("brute_force_ssh", "brute_force_ftp", "brute_force_http"):
             policy.flag_tarpit(ip)
             actions.append("tarpit+1")
         if label == "dos_attempt":
@@ -62,7 +69,8 @@ class ResponseEngine:
         if label in ("malware_delivery", "human_intruder", "recon", "web_recon"):
             append_ioc(session, verdict, self.cfg["paths"]["iocs"])
             actions.append("ioc-export")
-        if label in ("brute_force_ssh", "brute_force_http", "dos_attempt"):
+        if label in ("brute_force_ssh", "brute_force_ftp", "brute_force_http",
+                     "dos_attempt"):
             append_ioc(session, verdict, self.cfg["paths"]["iocs"])
             actions.append("ioc-export")
 
