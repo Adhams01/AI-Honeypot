@@ -171,6 +171,12 @@ class App(ctk.CTk):
                              command=lambda: self._attack("wave"))
         wave.pack(side="left", padx=3)
         self.atk_btns.append((wave, None))   # wave needs any service
+        clear = ctk.CTkButton(atk, text="🧹 Clear", width=80, height=32,
+                              corner_radius=9, fg_color=CARD,
+                              border_color=BORDER, border_width=1,
+                              hover_color=BORDER, text_color=WARN,
+                              command=self._clear_logs)
+        clear.pack(side="left", padx=(10, 3))
 
         # feed
         self.feed = ctk.CTkTextbox(main, font=("Consolas", 11.5),
@@ -329,6 +335,25 @@ class App(ctk.CTk):
         self.feed.insert("end", text + "\n")
         self.feed.see("end")
         self.feed.configure(state="disabled")
+
+    def _clear_logs(self):
+        """Archive + reset session/action logs so the feed/dashboard start clean."""
+        import time as _t
+        ts = _t.strftime("%Y%m%d_%H%M%S")
+        for key in ("logs", "actions"):
+            path = self.cfg["paths"][key]
+            if os.path.exists(path) and os.path.getsize(path) > 0:
+                try:
+                    os.replace(path, f"{path}.{ts}.bak")
+                except OSError:
+                    open(path, "w").close()
+        self._seen = 0
+        self.feed.configure(state="normal")
+        self.feed.delete("1.0", "end")
+        self.feed.insert("end", "  logs cleared — feed is live\n")
+        self.feed.configure(state="disabled")
+        self._log("  [system] logs archived + feed cleared")
+        self.stat_lbl.configure(text="0 sessions")
 
     def _quit(self):
         self._stop() if self.running else None
