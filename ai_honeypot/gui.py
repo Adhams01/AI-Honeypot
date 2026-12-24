@@ -66,6 +66,15 @@ class App(ctk.CTk):
         self._build()
         self._poll()
         self.protocol("WM_DELETE_WINDOW", self._quit)
+        # force the window to the front shortly after launch so it can't hide behind the terminal
+        self.after(400, self._focus_front)
+
+    def _focus_front(self):
+        try:
+            self.lift()
+            self.focus_force()
+        except Exception:
+            pass
 
     # ---------------- layout ----------------
     def _build(self):
