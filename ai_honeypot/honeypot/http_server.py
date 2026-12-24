@@ -101,7 +101,8 @@ def make_app(cfg: dict, logger, tracker: SessionTracker) -> Flask:
         d = policy.tarpit_delay(request.remote_addr or "",
                                 cfg.get("tarpit", {}).get("base_delay_s", 0.4),
                                 cfg.get("tarpit", {}).get("multiplier_per_flag", 1.8),
-                                cfg.get("tarpit", {}).get("max_delay_s", 8.0))
+                                cfg.get("tarpit", {}).get("max_delay_s", 8.0),
+                                cfg.get("tarpit", {}).get("exempt_local", False))
         if d:
             time.sleep(d)
         return resp

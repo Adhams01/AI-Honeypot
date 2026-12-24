@@ -101,7 +101,8 @@ def _run_shell(chan, session: Session, cfg: dict, logger):
         delay = policy.tarpit_delay(
             ip, cfg.get("tarpit", {}).get("base_delay_s", 0.4),
             cfg.get("tarpit", {}).get("multiplier_per_flag", 1.8),
-            cfg.get("tarpit", {}).get("max_delay_s", 8.0))
+            cfg.get("tarpit", {}).get("max_delay_s", 8.0),
+            cfg.get("tarpit", {}).get("exempt_local", False))
         if delay:
             time.sleep(delay)
 

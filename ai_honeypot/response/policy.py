@@ -16,8 +16,15 @@ _blocked: dict[str, float] = {}       # ip -> unix ts when blocked
 _flags_file = "data/tarpit.json"
 
 
-def tarpit_delay(ip: str, base: float, mult: float, cap: float) -> float:
+def is_local(ip: str) -> bool:
+    return ip in ("127.0.0.1", "::1", "localhost") or ip.startswith("127.")
+
+
+def tarpit_delay(ip: str, base: float, mult: float, cap: float,
+                 exempt_local: bool = False) -> float:
     """Seconds a service should stall before answering this IP."""
+    if exempt_local and is_local(ip):
+        return 0.0
     with _lock:
         n = _tarpit.get(ip, 0.0)
     if not n and os.path.exists(_flags_file):

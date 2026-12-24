@@ -93,19 +93,25 @@ def create_app(cfg: dict):
     def index():
         return HTML
 
+    verdict_cache = {}
+
     @app.route("/api/feed")
     def feed():
         sessions = tail(log_path, last_n=60)
         verdicts = {}
         for s in sessions:
             sid = s.get("session_id")
+            if sid in verdict_cache:
+                verdicts[sid] = verdict_cache[sid]
+                continue
             if predictor is not None:
                 try:
-                    verdicts[sid] = predictor.predict(s)
+                    verdict_cache[sid] = predictor.predict(s)
                 except Exception:
-                    verdicts[sid] = {"label": "unscored"}
+                    verdict_cache[sid] = {"label": "unscored"}
             else:
-                verdicts[sid] = {"label": s.get("label") or "unscored"}
+                verdict_cache[sid] = {"label": s.get("label") or "unscored"}
+            verdicts[sid] = verdict_cache[sid]
         actions = tail(actions_path, last_n=200)
         by_sid = {}
         for a in actions:

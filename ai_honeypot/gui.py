@@ -289,23 +289,22 @@ class App(ctk.CTk):
         try:
             sessions = tail(self.cfg["paths"]["logs"], 300)
             if len(sessions) > self._seen:
+                verdicts = {}
+                try:
+                    for a in tail(self.cfg["paths"]["actions"], 200):
+                        verdicts[a.get("session_id")] = a.get("verdict", "?")
+                except Exception:
+                    pass
                 for s in sessions[self._seen:]:
-                    self._show(s)
+                    self._show(s, verdicts.get(s.get("session_id")))
                 self._seen = len(sessions)
             self.stat_lbl.configure(text=f"{len(sessions)} sessions")
         except Exception:
             pass
         self.after(1200, self._poll)
 
-    def _show(self, s):
-        verdict = ""
-        try:
-            for a in tail(self.cfg["paths"]["actions"], 100):
-                if a.get("session_id") == s.get("session_id"):
-                    verdict = f"   [{a.get('verdict', '?')}]"
-                    break
-        except Exception:
-            pass
+    def _show(self, s, verdict=None):
+        verdict_txt = f"   [{verdict}]" if verdict else ""
         svc = s.get("service", "?").upper()
         ip = s.get("src_ip", "?")
         creds = s.get("credentials") or []
@@ -320,7 +319,7 @@ class App(ctk.CTk):
             bits.append("PAYLOAD")
         if s.get("http_requests"):
             bits.append(f"{len(s['http_requests'])} reqs")
-        line = "  ".join(bits) + verdict
+        line = "  ".join(bits) + verdict_txt
         if s.get("uploads"):
             line = "  " + line
         self._log(line)

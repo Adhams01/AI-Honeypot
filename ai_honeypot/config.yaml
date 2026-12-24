@@ -35,6 +35,8 @@ tarpit:
   base_delay_s: 0.4            # response delay for flagged brute_forcers
   multiplier_per_flag: 1.8     # delay grows each repeated offence
   max_delay_s: 8.0
+  exempt_local: true           # never stall 127.0.0.1/::1 — keeps local demo smooth;
+                               # real attackers (Kali/remote IPs) still get tar-pitted
 
 response:
   dos_conn_threshold_per_min: 25   # conns/min from one IP -> rate-limit + block rule

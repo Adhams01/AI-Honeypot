@@ -102,7 +102,8 @@ class _Session:
         d = policy.tarpit_delay(self.addr[0],
                                 self.cfg.get("tarpit", {}).get("base_delay_s", 0.4),
                                 self.cfg.get("tarpit", {}).get("multiplier_per_flag", 1.8),
-                                self.cfg.get("tarpit", {}).get("max_delay_s", 8.0))
+                                self.cfg.get("tarpit", {}).get("max_delay_s", 8.0),
+                                self.cfg.get("tarpit", {}).get("exempt_local", False))
         if d:
             time.sleep(d)
 
