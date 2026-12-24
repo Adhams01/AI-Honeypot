@@ -1,2 +1,0 @@
-{"ts": "2026-12-24T05:15:28", "session_id": "054013f73777", "src_ip": "127.0.0.1", "verdict": "recon", "confidence": 0.3967, "actions": []}
-{"ts": "2026-12-24T05:17:26", "session_id": "5b87c5025b4c", "src_ip": "127.0.0.1", "verdict": "brute_force_ssh", "confidence": 0.6833, "actions": []}
