@@ -6,6 +6,7 @@ download attempts. Auth succeeds on the 3rd try to keep attackers in longer.
 """
 from __future__ import annotations
 
+import logging
 import os
 import re
 import socket
@@ -13,6 +14,9 @@ import threading
 import time
 
 import paramiko
+
+# suppress paramiko banner errors from port scanners (harmless noise)
+logging.getLogger("paramiko.transport").setLevel(logging.CRITICAL)
 
 from .llm_shell import FakeShell
 from .quarantine import quarantine

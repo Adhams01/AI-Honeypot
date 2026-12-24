@@ -15,8 +15,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from flask import Flask, jsonify  # noqa: E402
+import logging
 
 from honeypot.logger import tail  # noqa: E402
+
+# suppress Flask dev server warning
+logging.getLogger("werkzeug").setLevel(logging.ERROR)
 
 HTML = """<!doctype html><html><head><meta charset=utf-8><title>AI Honeypot — SOC</title>
 <style>
